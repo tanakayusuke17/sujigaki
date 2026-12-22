@@ -1,0 +1,24 @@
+{
+  "name": "sujigaki",
+  "version": "0.0.0",
+  "private": true,
+  "description": "ユースケースの筋書き（scenario.yaml）から、ロバストネス図・Scenes 型・テスト雛形を生成する",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "npm run test:diagram && npm run test:codegen && npm run test:schema && npm run test:examples",
+    "test:diagram": "cd tests/diagram && node diagram-ref.mjs catalog.yaml cases/*.yaml",
+    "test:codegen": "node tests/codegen/golden.mjs",
+    "test:schema": "node tests/schema/validate.mjs --all",
+    "test:examples": "tsc -p examples/template && vitest run --root examples/template"
+  },
+  "devDependencies": {
+    "ajv": "^8.17.1",
+    "eta": "^3.5.0",
+    "typescript": "^5.7.0",
+    "vitest": "^5.1.2",
+    "yaml": "^2.7.0"
+  }
+}

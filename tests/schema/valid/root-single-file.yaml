@@ -1,0 +1,54 @@
+# 設計書 §3.1 のサンプル（1 ファイルにすべて書く形式）
+sujigaki: 0.1
+info:
+  title: 会員サイト
+  version: 1.0.0
+
+# 要素カタログ（複数ユースケースで共有）
+elements:
+  actors:
+    User:        { label: 会員 }
+  boundaries:
+    LoginScreen: { label: ログイン画面 }
+    TopScreen:   { label: トップ画面 }
+  entities:
+    Account:     { label: アカウント }   # 型はアプリ側のものを使う（§5.2）
+
+usecases:
+  - id: UC-002
+    name: ログインする
+    controller: Login      # Scenes 型・テストの名前に使う識別子 (UC と 1:1)
+    actor: User
+    preconditions: [会員登録済みである]
+    postconditions: [ログイン状態になる]
+
+    # 基本フロー
+    basics:
+      - id: B1
+        text: 会員はログイン画面でIDとパスワードを入力し、ログインボタンを押す
+        path: [User, LoginScreen, B2]
+      - id: B2
+        text: システムはアカウントを検索し、パスワードを照合する
+        control: true       # このステップ自体がコントロールになる（ラベル = text）
+        path: [B2, Account]
+
+    # 代替フロー（寄り道。戻ることもある）
+    alternates:
+      - id: A1
+        condition: パスワードが一致しない場合
+        steps:
+          - id: A1-1
+            text: システムはエラーメッセージを表示する
+            control: true
+            path: [B2, A1-1, LoginScreen]
+        rejoin: B1          # 戻り先 (省略時は終了)
+
+    # ゴール（分岐して終わる結末）。書き方は alternates と同じ
+    goals:
+      - id: G1
+        condition: パスワードが一致した場合
+        steps:
+          - id: G1-1
+            text: システムはトップ画面を表示する
+            control: true
+            path: [B2, G1-1, TopScreen, User]

@@ -1,0 +1,11 @@
+flowchart LR
+  User["👤 ユーザー"]:::actor
+  ServiceListScreen[/サービス一覧画面/]:::boundary
+  B2((フロントはサービス一覧を表示する)):::control
+  B3["B3"]:::unknown
+
+  User -->|"ユーザーはサービス一覧画面を開く"| ServiceListScreen
+  ServiceListScreen -->|"ユーザーはサービス一覧画面を開く"| B2
+  B2 --> ServiceListScreen
+  ServiceListScreen -->|"ユーザーはサービス一覧を確認する"| User
+  B3 -.->|"ユーザーが画面を閉じた"| User

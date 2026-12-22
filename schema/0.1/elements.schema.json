@@ -1,0 +1,113 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://sujigaki.dev/schema/0.1/elements.schema.json",
+  "title": "Sujigaki 要素カタログ",
+  "description": "ロバストネス図の要素（アクター・バウンダリ・コントロール・エンティティ）の定義。ドメイン単位でファイルを分ける（設計書 §3.3）。",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "actors": {
+      "description": "アクター: システムの外にいる利用者・外部システム。",
+      "type": [
+        "object",
+        "null"
+      ],
+      "propertyNames": {
+        "$ref": "#/definitions/elementId"
+      },
+      "additionalProperties": {
+        "$ref": "#/definitions/element"
+      }
+    },
+    "boundaries": {
+      "description": "バウンダリ: アクターとの接点（画面・API・外部連携の窓口）。",
+      "type": [
+        "object",
+        "null"
+      ],
+      "propertyNames": {
+        "$ref": "#/definitions/elementId"
+      },
+      "additionalProperties": {
+        "$ref": "#/definitions/element"
+      }
+    },
+    "controls": {
+      "description": "コントロール: 処理・判断。通常はユースケースのステップに `control: true` を付けて表す。ここには複数のユースケースで共有するコントロールだけを置く。",
+      "markdownDescription": "コントロール: 処理・判断。\n\n通常はユースケースのステップに `control: true` を付けて表す。ここには**複数のユースケースで共有する**コントロールだけを置く。",
+      "type": [
+        "object",
+        "null"
+      ],
+      "propertyNames": {
+        "$ref": "#/definitions/elementId"
+      },
+      "additionalProperties": {
+        "$ref": "#/definitions/element"
+      }
+    },
+    "entities": {
+      "description": "エンティティ: 扱うデータ。型は生成しない。アプリ側の型を Scenes 型の引数として import する（設計書 §5.2）。",
+      "type": [
+        "object",
+        "null"
+      ],
+      "propertyNames": {
+        "$ref": "#/definitions/elementId"
+      },
+      "additionalProperties": {
+        "$ref": "#/definitions/entity"
+      }
+    }
+  },
+  "definitions": {
+    "elementId": {
+      "description": "要素 ID。英字で始まる識別子。全ファイルを通して一意にする。",
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+    },
+    "label": {
+      "description": "表示名。日本語でよい。図・ドキュメント・Scenes 型の引数名に使われる。",
+      "type": "string",
+      "minLength": 1
+    },
+    "element": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "label"
+      ],
+      "properties": {
+        "label": {
+          "$ref": "#/definitions/label"
+        }
+      }
+    },
+    "entity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "label"
+      ],
+      "properties": {
+        "label": {
+          "$ref": "#/definitions/label"
+        },
+        "type": {
+          "description": "アプリ側の型名。省略時は要素 ID と同じ。",
+          "type": "string",
+          "pattern": "^[A-Za-z_$][A-Za-z0-9_$]*$"
+        },
+        "from": {
+          "description": "型の import 元。省略時は sujigaki.config.yaml の gen.code.entities.from。TS はモジュール名（\"./\" で始まればプロジェクトのルートからのパス）、Java はパッケージ名。",
+          "markdownDescription": "型の import 元。省略時は `sujigaki.config.yaml` の `gen.code.entities.from`。\n\n- TypeScript: モジュール名（`@acme/domain`）。`./` で始まればプロジェクトのルートからのパス（`./src/domain`）\n- Java: パッケージ名（`com.example.app.domain`）",
+          "type": "string",
+          "minLength": 1
+        },
+        "fields": {
+          "deprecationMessage": "fields は廃止（型はアプリ側のものを使う。設計書 §5.2）。書いても無視される。"
+        }
+      }
+    }
+  }
+}

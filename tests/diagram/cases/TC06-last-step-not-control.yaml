@@ -1,0 +1,14 @@
+# フローの最後が control でない / 代替フローに control が 1 つもない
+id: TC06
+name: 最後が人の操作
+controller: tc06
+actor: User
+basics:
+  - { id: B1, text: ユーザーはサービス一覧画面を開く, path: [User, ServiceListScreen, B2] }
+  - { id: B2, text: フロントはサービス一覧を表示する, control: true, path: [ServiceListScreen] }
+  - { id: B3, text: ユーザーはサービス一覧を確認する, path: [ServiceListScreen, User] }
+alternates:
+  - id: A1
+    condition: ユーザーが画面を閉じた
+    steps:
+      - { id: A1-1, text: ユーザーは画面を閉じる, path: [B3, User, ServiceListScreen] }

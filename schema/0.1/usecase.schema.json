@@ -1,0 +1,210 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://sujigaki.dev/schema/0.1/usecase.schema.json",
+  "title": "Sujigaki ユースケース",
+  "description": "1 ユースケース = 1 ファイル = 1 Scenes 型（設計書 §3）。上から basics → alternates → goals の順に読めばシナリオが追える。 空のままの項目（alternates: など）は「なし」として扱う。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "name",
+    "controller",
+    "actor",
+    "basics"
+  ],
+  "properties": {
+    "id": {
+      "description": "ユースケース ID（例: UC-001）。図・ドキュメントのファイル名に使う。",
+      "type": "string",
+      "minLength": 1
+    },
+    "name": {
+      "description": "ユースケース名（例: ログインする）。テストの一番外側の describe 名に使う。",
+      "type": "string",
+      "minLength": 1
+    },
+    "controller": {
+      "description": "Scenes 型・テストの名前に使う英字の識別子。ユースケースと 1:1（例: Login → LoginScenes）。",
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+    },
+    "actor": {
+      "description": "主アクターの要素 ID（elements.actors に定義したもの）。",
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+    },
+    "preconditions": {
+      "description": "事前条件（ドキュメント用）。",
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "postconditions": {
+      "description": "事後条件（ドキュメント用）。",
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "elements": {
+      "description": "このユースケースでしか使わない要素。2 つ目のユースケースから使うようになったらカタログへ移す。",
+      "anyOf": [
+        {
+          "$ref": "elements.schema.json"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "basics": {
+      "description": "基本フロー。分岐があるときは分岐するところまで書けばよい。",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/definitions/step"
+      }
+    },
+    "alternates": {
+      "description": "代替フロー: 途中で分かれる寄り道。rejoin で戻れる。書き方は goals と同じ。",
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "$ref": "#/definitions/alternate"
+      }
+    },
+    "goals": {
+      "description": "ゴール: 分岐して終わる結末（成功・失敗など）。書き方は alternates と同じ（rejoin は書けない）。",
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "$ref": "#/definitions/goal"
+      }
+    }
+  },
+  "definitions": {
+    "stepId": {
+      "description": "ステップ ID（例: B1, A1-1, G1-1）。ユースケース内で一意。",
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+    },
+    "step": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "text"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/stepId"
+        },
+        "text": {
+          "description": "ステップの文章。Scenes 型の key・テストの名前になる（分岐では「condition_text」）。",
+          "type": "string",
+          "minLength": 1
+        },
+        "control": {
+          "description": "true にすると、このステップ自体がコントロールになる（ID = ステップ ID、ラベル = text）。path の中ではステップ ID で参照する。",
+          "type": "boolean"
+        },
+        "path": {
+          "description": "このステップの中で何から何へ流れるか。隣り合う要素が図の線になる（書いた順 = 矢印の向き）。省略可（省略したステップは図に出ない）。設計書 §3.4。",
+          "markdownDescription": "このステップの中で**何から何へ流れるか**。隣り合う要素が図の線になる（書いた順 = 矢印の向き）。省略可。\n\n- 人の操作: `[User, LoginScreen, B2]`\n- control のステップ: 自分の ID は省略できる（`[Account]` → `[B2, Account]`）\n- 分岐の最初のステップ: **先頭に分岐元のステップ ID** を書く（`[B2, ErrorScreen]` → `[B2, A1-1, ErrorScreen]`）\n- Entity は直前の要素とつながる（矢印なし）\n\n詳しくは設計書 §3.4。",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "description": "要素 ID（elements に定義したもの）、または control: true のステップ ID。",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+          }
+        }
+      }
+    },
+    "condition": {
+      "description": "分岐の条件（例: パスワードが一致しない場合）。図では分岐の最初の線のラベル、テストでは describe 名・key の前半になる。書いたまま使う（「場合」などは足さない）。",
+      "type": "string"
+    },
+    "branchSteps": {
+      "description": "分岐のステップ。最初のステップの path の先頭に分岐元（ほかのフローの control: true のステップ ID）を書く。省略・空（steps: だけ）でもよい。ステップがない分岐はテストを作らない（R8、info）。",
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "$ref": "#/definitions/step"
+      }
+    },
+    "alternate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "condition"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/stepId"
+        },
+        "condition": {
+          "$ref": "#/definitions/condition"
+        },
+        "steps": {
+          "$ref": "#/definitions/branchSteps"
+        },
+        "rejoin": {
+          "description": "戻り先のステップ ID。省略するとこのフローで終わる。",
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+        },
+        "branch_from": {
+          "deprecationMessage": "branch_from は廃止。分岐元は最初のステップの path の先頭で決まる（設計書 §3.2）。書いても無視される。"
+        },
+        "goal": {
+          "deprecationMessage": "goal は廃止。テストの名前は「condition_最後のステップの text」で決まる（設計書 §5.2）。"
+        }
+      }
+    },
+    "goal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "condition"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/stepId"
+        },
+        "condition": {
+          "$ref": "#/definitions/condition"
+        },
+        "steps": {
+          "$ref": "#/definitions/branchSteps"
+        },
+        "branch_from": {
+          "deprecationMessage": "branch_from は廃止。分岐元は最初のステップの path の先頭で決まる（設計書 §3.2）。書いても無視される。"
+        },
+        "goal": {
+          "deprecationMessage": "goal は廃止。テストの名前は「condition_最後のステップの text」で決まる（設計書 §5.2）。"
+        }
+      }
+    }
+  }
+}

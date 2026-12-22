@@ -1,0 +1,20 @@
+# 分岐の最初のステップが人の操作（condition がその線に出て、人の操作の text は出ない）。goals と alternates の併用
+id: TC11
+name: 分岐の最初が人の操作
+controller: tc11
+actor: User
+basics:
+  - { id: B1, text: ユーザーはサービス一覧画面を開く, path: [User, ServiceListScreen, B2] }
+  - { id: B2, text: フロントはサービス一覧を表示する, control: true, path: [ServiceListScreen] }
+alternates:
+  - id: A1
+    condition: ユーザーが再読み込みした場合
+    steps:
+      - { id: A1-1, text: ユーザーは再読み込みボタンを押す, path: [B2, User, ServiceListScreen, A1-2] }
+      - { id: A1-2, text: フロントは一覧を取り直す, control: true, path: [ExampleData] }
+    rejoin: B2
+goals:
+  - id: G1
+    condition: ユーザーが一覧を確認した場合
+    steps:
+      - { id: G1-1, text: ユーザーは画面を閉じる, path: [B2, ServiceListScreen, User] }

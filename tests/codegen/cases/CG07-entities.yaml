@@ -1,0 +1,30 @@
+# Entity の引数と import（§5.2）。既定の import 元（TS: ./src/domain、Java: com.example.app.domain）を使う。
+# 確かめること: 型名はカタログの type（省略時は ID）、引数名はラベル、1 ステップに複数の Entity、
+#   人の操作のステップの path の Entity も引数になる、Entity のないステップは Empty / 引数なし、
+#   使った Entity だけを 1 回ずつ import、UC ローカルの Entity
+id: UC-007
+name: プロフィールを更新する
+controller: updateProfile
+actor: User
+elements:
+  entities:
+    AuditLog: { label: 操作ログ }
+basics:
+  - id: B1
+    text: 会員はプロフィールを入力して保存を押す
+    path: [User, TopScreen, B2]
+  - id: B2
+    text: システムはプロフィールを保存する
+    control: true
+    path: [Account, Profile, AuditLog]
+  - id: B3
+    text: 会員は保存した内容を確かめる
+    path: [User, TopScreen, Profile]
+goals:
+  - id: G1
+    condition: 保存できた場合
+    steps:
+      - id: G1-1
+        text: システムはプロフィールを表示する
+        control: true
+        path: [B2, G1-1, Profile, TopScreen]

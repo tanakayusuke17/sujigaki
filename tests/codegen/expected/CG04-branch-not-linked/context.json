@@ -1,0 +1,81 @@
+{
+  "version": "1",
+  "source": "cases/CG04-branch-not-linked.yaml",
+  "uc": {
+    "id": "UC-004",
+    "name": "注文一覧を見る（線なし）",
+    "controller": "viewOrdersNotLinked"
+  },
+  "scenes": {
+    "name": "ViewOrdersNotLinkedScenes",
+    "groups": {
+      "basics": [
+        {
+          "key": "会員は注文一覧を開く",
+          "stepId": "B1",
+          "flowId": "basics",
+          "args": []
+        },
+        {
+          "key": "システムは注文を取得する",
+          "stepId": "B2",
+          "flowId": "basics",
+          "args": [
+            {
+              "name": "注文",
+              "type": "Order"
+            }
+          ]
+        },
+        {
+          "key": "システムは注文一覧を表示する",
+          "stepId": "B3",
+          "flowId": "basics",
+          "args": []
+        }
+      ],
+      "alternatives": [
+        {
+          "key": "取得に失敗した場合_システムはリトライダイアログを表示する",
+          "stepId": "A1-1",
+          "flowId": "A1",
+          "args": []
+        }
+      ],
+      "goals": [
+        {
+          "key": "システムは注文一覧を表示する",
+          "stepId": "B3",
+          "flowId": "basics",
+          "args": []
+        }
+      ]
+    },
+    "tests": [
+      "取得に失敗した場合_システムはリトライダイアログを表示する",
+      "システムは注文一覧を表示する"
+    ],
+    "entities": [
+      {
+        "id": "Order",
+        "label": "注文",
+        "type": "Order",
+        "from": "./src/domain"
+      }
+    ],
+    "imports": [
+      {
+        "from": "../../domain",
+        "types": [
+          "Order"
+        ]
+      }
+    ]
+  },
+  "testTree": {
+    "name": "UC-004 注文一覧を見る（線なし）",
+    "its": [],
+    "children": []
+  },
+  "routes": 0
+}

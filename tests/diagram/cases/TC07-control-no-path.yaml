@@ -1,0 +1,9 @@
+# control: true だが path を省略 / 空の path
+id: TC07
+name: control の path 省略
+controller: tc07
+actor: User
+basics:
+  - { id: B1, text: ユーザーはサービス一覧画面を開く, path: [User, ServiceListScreen, B2] }
+  - { id: B2, text: フロントはサービス情報を取得する, control: true }
+  - { id: B3, text: フロントは結果を記録する, control: true, path: [] }

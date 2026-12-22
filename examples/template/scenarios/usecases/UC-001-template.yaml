@@ -1,0 +1,109 @@
+# ユースケース テンプレート（1 ユースケース = 1 ファイル = 1 Scenes 型）
+# 書き方の詳細は docs/design.md §3
+#   path      : そのステップの中で何から何へ流れるかを書く。隣り合う要素が図の矢印になる（書いた順 = 向き）。省略可（§3.4）
+#   control   : true のステップは、そのステップ自体がコントロールになる（ラベル = text）
+#               path の先頭の自分の ID は省略できる（[ExampleData] → [B2, ExampleData]）
+#               他のステップからはステップ ID で参照する
+#   alternates: 途中で分かれて基本フローに戻る（rejoin）などの寄り道。書き方は goals と同じ
+#   goals     : 分岐して終わる結末。1 ゴール = 1 テスト
+#   分岐元    : 分岐の最初のステップの path の先頭に、分岐元のステップ ID を書く（[B2, A1-1, ErrorScreen]）
+#               control で自分の ID を書かなければ、分岐元のすぐ後ろに補う（[B2, ErrorScreen] → [B2, A1-1, ErrorScreen]）
+#   condition : 分岐の条件。図では分岐の最初の線にラベルとして出る
+
+id: UC-001
+name: アプリを起動する
+controller: Launch          # Scenes 型・テストの名前（英字）
+actor: User
+
+preconditions:
+  - 
+postconditions:
+  - 
+
+# この UC でしか使わない要素（任意）
+elements:
+  boundaries:
+    HomeScreen: { label: ホーム画面 }
+
+# 基本フロー（分岐するところまで）
+basics:
+  - id: B1
+    text: ユーザはアプリを起動する
+    path: [User, HomeScreen, B2]
+  - id: B2
+    text: アプリはスプラッシュ画面を表示する
+    control: true
+    path: [B2, SplashScreen]
+  - id: B3
+    text: 起動を検知する
+    control: true
+    path: [B2, B3]
+  - id: B4
+    text: UDIDがあるか確認する
+    control: true
+    path: [B4]
+
+# 代替フロー（寄り道。なければ空のまま）
+alternates:
+  - id: A1
+    condition: 初回起動の場合
+    steps:
+      - id: A1-1
+        text: 何もしない
+        control: true
+        path: [B3, A1-1]
+    rejoin: B4
+  - id: A2
+    condition: 二回目以降の起動の場合
+    steps:
+      - id: A2-1
+        text: 状態を変化する
+        control: true
+        path: [B3, A2-1]
+    rejoin: B4
+  - id: A3
+    condition: udidなし
+    steps:
+      - id: A3-1
+        text: udidを取得する
+        control: true
+        path: [B4, A3-1]
+  - id: A4
+    condition: udidが取得できた場合
+    steps:
+      - id: A4-1
+        text: アプリはUDIDを保存する
+        control: true
+        path: [A3-1, A4-1]
+    rejoin: G1-1
+
+# ゴール（分岐して終わる結末）。1 ゴール = 1 テスト
+goals:
+  - id: G1
+    condition: udidがある場合
+    steps:
+      - id: G1-1
+        text: 不正アプリを使用しているか確認する
+        control: true
+        path: [B4, G1-1]
+  - id: G2
+    condition: 通信結果の取得に失敗した場合
+    steps:
+      - id: G2-1
+        text: アプリはリトライダイアログを表示する
+        control: true
+        path: [A3-1, G2-1, RetryDialog]
+  - id: G3
+    condition: 予期せぬエラーが発生した場合
+    steps:
+      - id: G3-1
+        text: アプリはリトライダイアログを表示する
+        control: true
+        path: [A3-1, G3-1, RetryDialog]
+  - id: G4
+    condition: その他のエラーが発生した場合
+    steps:
+      - id: G4-1
+        text: 共通通信エラーを処理するユースケースを呼び出す
+        control: true
+        path: [A3-1, G4-1]

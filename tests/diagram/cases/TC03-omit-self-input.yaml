@@ -1,0 +1,9 @@
+# control で自分を省略し、「画面から呼ばれる」つもりで画面だけ書いた
+id: TC03
+name: 自分を省略して入力側を書く
+controller: tc03
+actor: User
+basics:
+  - { id: B1, text: ユーザーはサービス一覧画面を開く, path: [User, ServiceListScreen] }
+  - { id: B2, text: フロントはサービス情報を取得する, control: true, path: [ServiceListScreen] }
+  - { id: B3, text: フロントはサービス一覧を表示する, control: true, path: [ServiceListScreen] }

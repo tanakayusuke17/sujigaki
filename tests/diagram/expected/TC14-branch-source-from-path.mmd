@@ -1,0 +1,15 @@
+flowchart LR
+  User["👤 ユーザー"]:::actor
+  ServiceListScreen[/サービス一覧画面/]:::boundary
+  ErrorScreen[/エラー画面/]:::boundary
+  B2((フロントはサービス情報を取得する)):::control
+  A1_1((フロントはエラーを表示する)):::control
+  A2_1((フロントは何かする)):::control
+  ExampleData[(サービス情報)]:::entity
+
+  User -->|"ユーザーはサービス一覧画面を開く"| ServiceListScreen
+  ServiceListScreen -->|"ユーザーはサービス一覧画面を開く"| B2
+  B2 --- ExampleData
+  B2 -.->|"取得に失敗した場合"| A1_1
+  A1_1 -.-> ErrorScreen
+  A2_1 -.->|"分岐元を書き忘れた場合"| ErrorScreen

@@ -1,0 +1,9 @@
+# Entity が並ぶ: どれも直前の Entity でない要素（処理）につながる
+id: TC12
+name: データを複数使う
+controller: tc12
+actor: User
+basics:
+  - { id: B1, text: ユーザーはサービス一覧画面を開く, path: [User, ServiceListScreen, B2] }
+  - { id: B2, text: フロントはサービス情報と下書きを取得する, control: true, path: [ExampleData, ExampleDraft] }
+  - { id: B3, text: フロントは一覧を表示する, control: true, path: [B2, B3, ExampleData, ExampleDraft, ServiceListScreen] }

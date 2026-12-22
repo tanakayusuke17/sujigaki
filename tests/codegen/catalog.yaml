@@ -1,0 +1,13 @@
+# コード生成のテスト用の要素カタログ（例・図のテストのカタログを書き換えても壊れないよう、別に持つ）
+actors:
+  User: { label: 会員 }
+boundaries:
+  LoginScreen: { label: ログイン画面 }
+  TopScreen: { label: トップ画面 }
+  ListScreen: { label: 一覧画面 }
+  ErrorScreen: { label: エラー画面 }
+  RetryDialog: { label: リトライダイアログ }
+entities:
+  Account: { label: アカウント }
+  Profile: { label: プロフィール, type: MemberProfile }   # 型名を ID と変える
+  Order: { label: 注文 }

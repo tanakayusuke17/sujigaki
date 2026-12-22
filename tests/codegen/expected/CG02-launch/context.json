@@ -1,0 +1,205 @@
+{
+  "version": "1",
+  "source": "cases/CG02-launch.yaml",
+  "uc": {
+    "id": "UC-001",
+    "name": "アプリを起動する",
+    "controller": "Launch"
+  },
+  "scenes": {
+    "name": "LaunchScenes",
+    "groups": {
+      "basics": [
+        {
+          "key": "ユーザはアプリを起動する",
+          "stepId": "B1",
+          "flowId": "basics",
+          "args": []
+        },
+        {
+          "key": "アプリはスプラッシュ画面を表示する",
+          "stepId": "B2",
+          "flowId": "basics",
+          "args": []
+        },
+        {
+          "key": "起動を検知する",
+          "stepId": "B3",
+          "flowId": "basics",
+          "args": []
+        },
+        {
+          "key": "UDIDがあるか確認する",
+          "stepId": "B4",
+          "flowId": "basics",
+          "args": []
+        }
+      ],
+      "alternatives": [
+        {
+          "key": "初回起動の場合_何もしない",
+          "stepId": "A1-1",
+          "flowId": "A1",
+          "args": []
+        },
+        {
+          "key": "二回目以降の起動の場合_状態を変化する",
+          "stepId": "A2-1",
+          "flowId": "A2",
+          "args": []
+        },
+        {
+          "key": "udidなし_udidを取得する",
+          "stepId": "A3-1",
+          "flowId": "A3",
+          "args": []
+        },
+        {
+          "key": "udidが取得できた場合_アプリはUDIDを保存する",
+          "stepId": "A4-1",
+          "flowId": "A4",
+          "args": []
+        }
+      ],
+      "goals": [
+        {
+          "key": "udidがある場合_不正アプリを使用しているか確認する",
+          "stepId": "G1-1",
+          "flowId": "G1",
+          "args": []
+        },
+        {
+          "key": "通信結果の取得に失敗した場合_アプリはリトライダイアログを表示する",
+          "stepId": "G2-1",
+          "flowId": "G2",
+          "args": []
+        },
+        {
+          "key": "予期せぬエラーが発生した場合_アプリはリトライダイアログを表示する",
+          "stepId": "G3-1",
+          "flowId": "G3",
+          "args": []
+        },
+        {
+          "key": "その他のエラーが発生した場合_共通通信エラーを処理するユースケースを呼び出す",
+          "stepId": "G4-1",
+          "flowId": "G4",
+          "args": []
+        }
+      ]
+    },
+    "tests": [
+      "初回起動の場合_何もしない",
+      "二回目以降の起動の場合_状態を変化する",
+      "udidなし_udidを取得する",
+      "udidが取得できた場合_アプリはUDIDを保存する",
+      "udidがある場合_不正アプリを使用しているか確認する",
+      "通信結果の取得に失敗した場合_アプリはリトライダイアログを表示する",
+      "予期せぬエラーが発生した場合_アプリはリトライダイアログを表示する",
+      "その他のエラーが発生した場合_共通通信エラーを処理するユースケースを呼び出す"
+    ],
+    "entities": [],
+    "imports": []
+  },
+  "testTree": {
+    "name": "UC-001 アプリを起動する",
+    "its": [],
+    "children": [
+      {
+        "name": "初回起動の場合",
+        "its": [
+          "udidがある場合_不正アプリを使用しているか確認する"
+        ],
+        "children": [
+          {
+            "name": "udidなし",
+            "its": [
+              "通信結果の取得に失敗した場合_アプリはリトライダイアログを表示する"
+            ],
+            "children": [
+              {
+                "name": "udidが取得できた場合",
+                "its": [
+                  "udidがある場合_不正アプリを使用しているか確認する"
+                ],
+                "children": [],
+                "nth": 1,
+                "sameNameCount": 1
+              }
+            ],
+            "nth": 1,
+            "sameNameCount": 3
+          },
+          {
+            "name": "udidなし",
+            "its": [
+              "予期せぬエラーが発生した場合_アプリはリトライダイアログを表示する"
+            ],
+            "children": [],
+            "nth": 2,
+            "sameNameCount": 3
+          },
+          {
+            "name": "udidなし",
+            "its": [
+              "その他のエラーが発生した場合_共通通信エラーを処理するユースケースを呼び出す"
+            ],
+            "children": [],
+            "nth": 3,
+            "sameNameCount": 3
+          }
+        ],
+        "nth": 1,
+        "sameNameCount": 1
+      },
+      {
+        "name": "二回目以降の起動の場合",
+        "its": [
+          "udidがある場合_不正アプリを使用しているか確認する"
+        ],
+        "children": [
+          {
+            "name": "udidなし",
+            "its": [
+              "通信結果の取得に失敗した場合_アプリはリトライダイアログを表示する"
+            ],
+            "children": [
+              {
+                "name": "udidが取得できた場合",
+                "its": [
+                  "udidがある場合_不正アプリを使用しているか確認する"
+                ],
+                "children": [],
+                "nth": 1,
+                "sameNameCount": 1
+              }
+            ],
+            "nth": 1,
+            "sameNameCount": 3
+          },
+          {
+            "name": "udidなし",
+            "its": [
+              "予期せぬエラーが発生した場合_アプリはリトライダイアログを表示する"
+            ],
+            "children": [],
+            "nth": 2,
+            "sameNameCount": 3
+          },
+          {
+            "name": "udidなし",
+            "its": [
+              "その他のエラーが発生した場合_共通通信エラーを処理するユースケースを呼び出す"
+            ],
+            "children": [],
+            "nth": 3,
+            "sameNameCount": 3
+          }
+        ],
+        "nth": 1,
+        "sameNameCount": 1
+      }
+    ]
+  },
+  "routes": 10
+}

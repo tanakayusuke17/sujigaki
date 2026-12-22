@@ -1,0 +1,3 @@
+# label は必須
+boundaries:
+  LoginScreen: {}

@@ -1,0 +1,14 @@
+# sujigaki.config.yaml（Java の例）
+input: ../template/scenarios/     # TS の例と同じシナリオを使う
+
+gen:
+  code:
+    lang: java
+    package: com.example.app
+    out:
+      generated: build/generated-sources/sujigaki
+    entities:
+      from: com.example.app.domain   # Entity の型の import 元（アプリ側のパッケージ）
+  test:
+    framework: junit5
+    out: src/test/java

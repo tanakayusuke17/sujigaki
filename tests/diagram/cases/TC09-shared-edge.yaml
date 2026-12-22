@@ -1,0 +1,14 @@
+# 同じ線を基本フローと代替フローの両方が使う（人の操作のラベルが混ざる）
+id: TC09
+name: 線の共有
+controller: tc09
+actor: User
+basics:
+  - { id: B1, text: ユーザーはサービス一覧画面を開く, path: [User, ServiceListScreen, B2] }
+  - { id: B2, text: フロントはサービス一覧を表示する, control: true, path: [ServiceListScreen] }
+alternates:
+  - id: A1
+    condition: ユーザーが再読み込みした
+    steps:
+      - { id: A1-1, text: ユーザーは再読み込みする, path: [B2, User, ServiceListScreen, B2] }
+    rejoin: B2

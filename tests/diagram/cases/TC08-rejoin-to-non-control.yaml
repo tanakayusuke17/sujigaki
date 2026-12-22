@@ -1,0 +1,15 @@
+# rejoin の戻り先が control でないステップ
+id: TC08
+name: 戻り先が人の操作
+controller: tc08
+actor: User
+basics:
+  - { id: B1, text: ユーザーはサービス一覧画面を開く, path: [User, ServiceListScreen, B2] }
+  - { id: B2, text: フロントはサービス情報を取得する, control: true, path: [ExampleData] }
+  - { id: B3, text: フロントはサービス一覧を表示する, control: true, path: [B2, B3, ServiceListScreen] }
+alternates:
+  - id: A1
+    condition: 取得に失敗した
+    steps:
+      - { id: A1-1, text: フロントはエラーを表示する, control: true, path: [B2, A1-1, ErrorScreen] }
+    rejoin: B1

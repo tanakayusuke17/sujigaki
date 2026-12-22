@@ -1,0 +1,100 @@
+{
+  "version": "1",
+  "source": "cases/CG03-no-goals.yaml",
+  "uc": {
+    "id": "UC-003",
+    "name": "注文一覧を見る",
+    "controller": "viewOrders"
+  },
+  "scenes": {
+    "name": "ViewOrdersScenes",
+    "groups": {
+      "basics": [
+        {
+          "key": "会員は注文一覧を開く",
+          "stepId": "B1",
+          "flowId": "basics",
+          "args": []
+        },
+        {
+          "key": "システムは注文を取得する",
+          "stepId": "B2",
+          "flowId": "basics",
+          "args": [
+            {
+              "name": "注文",
+              "type": "Order"
+            }
+          ]
+        },
+        {
+          "key": "システムは注文一覧を表示する",
+          "stepId": "B3",
+          "flowId": "basics",
+          "args": []
+        }
+      ],
+      "alternatives": [
+        {
+          "key": "取得に失敗した場合_システムはリトライダイアログを表示する",
+          "stepId": "A1-1",
+          "flowId": "A1",
+          "args": []
+        },
+        {
+          "key": "取得に失敗した場合_会員はリトライを押す",
+          "stepId": "A1-2",
+          "flowId": "A1",
+          "args": []
+        }
+      ],
+      "goals": [
+        {
+          "key": "システムは注文一覧を表示する",
+          "stepId": "B3",
+          "flowId": "basics",
+          "args": []
+        }
+      ]
+    },
+    "tests": [
+      "取得に失敗した場合_システムはリトライダイアログを表示する",
+      "取得に失敗した場合_会員はリトライを押す",
+      "システムは注文一覧を表示する"
+    ],
+    "entities": [
+      {
+        "id": "Order",
+        "label": "注文",
+        "type": "Order",
+        "from": "./src/domain"
+      }
+    ],
+    "imports": [
+      {
+        "from": "../../domain",
+        "types": [
+          "Order"
+        ]
+      }
+    ]
+  },
+  "testTree": {
+    "name": "UC-003 注文一覧を見る",
+    "its": [
+      "システムは注文一覧を表示する"
+    ],
+    "children": [
+      {
+        "name": "取得に失敗した場合",
+        "its": [
+          "システムは注文一覧を表示する"
+        ],
+        "children": [],
+        "nth": 1,
+        "sameNameCount": 1
+      }
+    ]
+  },
+  "routes": 2
+}

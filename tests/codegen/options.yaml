@@ -1,0 +1,6 @@
+# ケースごとの生成の条件（golden.mjs）。書かなければ既定:
+#   typescript: { entitiesFrom: ./src/domain }   java: { entitiesFrom: com.example.app.domain, pkg: com.example.app }
+#   langs: [typescript, java]
+CG08-entity-import-from:
+  langs: [typescript]        # カタログの from は TS のモジュール名。Java のパッケージとの両立は未決（設計書 §11）
+  typescript: { entitiesFrom: null }

@@ -1,0 +1,19 @@
+# 分岐の steps は省略・空でよい（書きかけの yaml。ステップのない分岐は R8 の info で、テストは作らない）
+id: UC-002
+name: ログインする
+controller: Login
+actor: User
+basics:
+  - id: B1
+    text: システムはパスワードを照合する
+    control: true
+alternates:
+  - id: A1
+    condition: パスワードが一致しない場合
+    steps:
+goals:
+  - id: G1
+    condition: パスワードが一致した場合
+    steps: []
+  - id: G2
+    condition: アカウントがロックされている場合

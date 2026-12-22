@@ -1,0 +1,26 @@
+// このファイルは suji gen code が生成した（毎回上書き・コミットしない）
+// 生成元: <%= it.source %> — <%= it.uc.id %> <%= it.uc.name %>（controller: <%= it.uc.controller %>）
+package <%= it.options.package %>.scenes;
+<% if (it.scenes.imports.length) { %>
+<% for (const im of it.scenes.imports) for (const t of im.types) { -%>
+import <%= im.from %>.<%= t %>;
+<% } -%>
+<% } %>
+/** <%= it.uc.id %> <%= it.uc.name %> */
+public interface <%= it.scenes.name %> {
+<% for (const [g, cls] of [["basics", "Basics"], ["alternatives", "Alternatives"], ["goals", "Goals"]]) { -%>
+  interface <%= cls %> {
+<% for (const x of it.scenes.groups[g]) { -%>
+    void <%= it.ident(x.key) %>(<%= x.args.map((a) => `${a.type} ${it.ident(a.name)}`).join(", ") %>);
+<% } -%>
+  }
+
+<% } -%>
+  final class Tests {
+    private Tests() {}
+
+<% for (const t of it.scenes.tests) { -%>
+    public static final String <%= it.ident(t) %> = <%= JSON.stringify(t) %>;
+<% } -%>
+  }
+}

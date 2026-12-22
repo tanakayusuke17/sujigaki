@@ -1,0 +1,17 @@
+# goals を alternates と同じ形で書く（基本フローは分岐まで）。condition が分岐の最初の線に出る
+id: TC10
+name: 成功と失敗を goals で書く
+controller: tc10
+actor: User
+basics:
+  - { id: B1, text: ユーザーはサービス一覧画面を開く, path: [User, ServiceListScreen, B2] }
+  - { id: B2, text: フロントはサービス情報を取得する, control: true, path: [ExampleData] }
+goals:
+  - id: G1
+    condition: 取得に成功した場合
+    steps:
+      - { id: G1-1, text: フロントはサービス一覧を表示する, control: true, path: [B2, G1-1, ServiceListScreen] }
+  - id: G2
+    condition: 取得に失敗した          # condition は書いたまま使う（「場合」は足さない）
+    steps:
+      - { id: G2-1, text: フロントはエラーを表示する, control: true, path: [B2, G2-1, ErrorScreen] }

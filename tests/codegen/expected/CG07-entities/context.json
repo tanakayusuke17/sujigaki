@@ -1,0 +1,107 @@
+{
+  "version": "1",
+  "source": "cases/CG07-entities.yaml",
+  "uc": {
+    "id": "UC-007",
+    "name": "プロフィールを更新する",
+    "controller": "updateProfile"
+  },
+  "scenes": {
+    "name": "UpdateProfileScenes",
+    "groups": {
+      "basics": [
+        {
+          "key": "会員はプロフィールを入力して保存を押す",
+          "stepId": "B1",
+          "flowId": "basics",
+          "args": []
+        },
+        {
+          "key": "システムはプロフィールを保存する",
+          "stepId": "B2",
+          "flowId": "basics",
+          "args": [
+            {
+              "name": "アカウント",
+              "type": "Account"
+            },
+            {
+              "name": "プロフィール",
+              "type": "MemberProfile"
+            },
+            {
+              "name": "操作ログ",
+              "type": "AuditLog"
+            }
+          ]
+        },
+        {
+          "key": "会員は保存した内容を確かめる",
+          "stepId": "B3",
+          "flowId": "basics",
+          "args": [
+            {
+              "name": "プロフィール",
+              "type": "MemberProfile"
+            }
+          ]
+        }
+      ],
+      "alternatives": [],
+      "goals": [
+        {
+          "key": "保存できた場合_システムはプロフィールを表示する",
+          "stepId": "G1-1",
+          "flowId": "G1",
+          "args": [
+            {
+              "name": "プロフィール",
+              "type": "MemberProfile"
+            }
+          ]
+        }
+      ]
+    },
+    "tests": [
+      "保存できた場合_システムはプロフィールを表示する"
+    ],
+    "entities": [
+      {
+        "id": "Account",
+        "label": "アカウント",
+        "type": "Account",
+        "from": "./src/domain"
+      },
+      {
+        "id": "Profile",
+        "label": "プロフィール",
+        "type": "MemberProfile",
+        "from": "./src/domain"
+      },
+      {
+        "id": "AuditLog",
+        "label": "操作ログ",
+        "type": "AuditLog",
+        "from": "./src/domain"
+      }
+    ],
+    "imports": [
+      {
+        "from": "../../domain",
+        "types": [
+          "Account",
+          "MemberProfile",
+          "AuditLog"
+        ]
+      }
+    ]
+  },
+  "testTree": {
+    "name": "UC-007 プロフィールを更新する",
+    "its": [
+      "保存できた場合_システムはプロフィールを表示する"
+    ],
+    "children": []
+  },
+  "routes": 1
+}

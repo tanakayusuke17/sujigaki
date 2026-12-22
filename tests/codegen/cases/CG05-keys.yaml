@@ -1,0 +1,43 @@
+# key の作り方（§5.2）。
+# 確かめること: 「、」「。」空白・括弧などは _ に置き換える、分岐はステップごとに condition_text、
+#   テストの名前は分岐の最後のステップの key、condition が空なら text だけ、
+#   同じグループで key が重複したら末尾にステップ ID（R9。basics でも分岐でも）
+id: UC-005
+name: キーを作る
+controller: makeKeys
+actor: User
+basics:
+  - id: B1
+    text: 会員は画面を開く。
+    path: [User, ListScreen, B2]
+  - id: B2
+    text: システムは（全件の）一覧を取得する
+    control: true
+  - id: B3
+    text: 会員は画面を開く。
+goals:
+  - id: G1
+    condition: 一覧がある場合
+    steps:
+      - id: G1-1
+        text: システムは一覧を並べ替える
+        control: true
+        path: [B2, G1-1]
+      - id: G1-2
+        text: システムは一覧 画面を表示する
+        control: true
+        path: [ListScreen, User]
+  - id: G2
+    condition: ""
+    steps:
+      - id: G2-1
+        text: システムはエラーを表示する
+        control: true
+        path: [B2, G2-1, ErrorScreen]
+  - id: G3
+    condition: ""
+    steps:
+      - id: G3-1
+        text: システムはエラーを表示する
+        control: true
+        path: [B2, G3-1, ErrorScreen]

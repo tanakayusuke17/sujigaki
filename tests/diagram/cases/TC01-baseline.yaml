@@ -1,0 +1,14 @@
+# 設計書 §5.1 の例そのもの（基準）
+id: TC01
+name: 例どおり
+controller: tc01
+actor: User
+basics:
+  - { id: B1, text: ユーザーはサービス一覧画面を開く, path: [User, TopScreen, B2] }
+  - { id: B2, text: フロントはサービス情報を取得する, control: true, path: [ExampleData] }
+  - { id: B3, text: フロントはサービス一覧を表示する, control: true, path: [B2, B3, ServiceListScreen] }
+alternates:
+  - id: A1
+    condition: サービス情報の取得に失敗した
+    steps:
+      - { id: A1-1, text: フロントはエラーを表示する, control: true, path: [B2, A1-1, ErrorScreen] }

@@ -1,0 +1,23 @@
+// このファイルは suji gen test が生成した雛形（初回のみ生成・コミットする。以降は手で書き足す）
+// 生成元: <%= it.source %> — <%= it.uc.id %> <%= it.uc.name %>（controller: <%= it.uc.controller %>）
+import { describe } from "vitest";
+import { scenes } from "@sujigaki/runtime/vitest";
+import type { <%= it.scenes.name %> } from "../src/generated/scenes/<%= it.scenes.name %>";
+
+const s = scenes<<%= it.scenes.name %>>();
+
+<%
+// describe の木を書き出す（1 つの describe に it は 1 つ。木の形は suji が整えて渡す）
+const out = [];
+const node = (n, ind) => {
+  out.push(`${ind}describe(${JSON.stringify(n.name)}, () => {`);
+  const parts = [
+    ...n.its.map((t) => () => out.push(`${ind}  s.it(${JSON.stringify(t)}, () => {});`)),
+    ...n.children.map((c) => () => node(c, ind + "  ")),
+  ];
+  parts.forEach((p, i) => { if (i) out.push(""); p(); });
+  out.push(`${ind}});`);
+};
+node(it.testTree, "");
+-%>
+<%= out.join("\n") %>

@@ -1,0 +1,13 @@
+# 同じ 2 ノードを、基本フローと代替フローで逆向きに使う
+id: TC05
+name: 両方向
+controller: tc05
+actor: User
+basics:
+  - { id: B1, text: ユーザーはサービス一覧画面を開く, path: [User, ServiceListScreen, B2] }
+  - { id: B2, text: フロントはサービス情報を取得する, control: true, path: [ExampleData] }
+alternates:
+  - id: A1
+    condition: 取得に失敗した
+    steps:
+      - { id: A1-1, text: フロントはエラーを表示する, control: true, path: [B2, ServiceListScreen, User] }

@@ -1,0 +1,52 @@
+# 分岐元がわからない分岐（R4）と、ステップのない分岐（R8）。
+# 確かめること: どちらからもルートを作らない（テストにしない）。R4 の分岐のステップは Scenes 型には出す。
+#   A1: 最初のステップの path の先頭が人の操作（control でない）、A2: path を書いていない、
+#   A3: 先頭が自分のフローのステップ、G2〜G4: ステップがない（steps: [] / steps: だけ / steps を書かない）
+id: UC-006
+name: 分岐元がわからない
+controller: unknownSource
+actor: User
+basics:
+  - id: B1
+    text: 会員は画面を開く
+    path: [User, ListScreen, B2]
+  - id: B2
+    text: システムは一覧を取得する
+    control: true
+alternates:
+  - id: A1
+    condition: 人の操作から分かれた場合
+    steps:
+      - id: A1-1
+        text: システムはエラーを表示する
+        control: true
+        path: [B1, A1-1, ErrorScreen]
+  - id: A2
+    condition: path を書いていない場合
+    steps:
+      - id: A2-1
+        text: システムは再読み込みする
+        control: true
+  - id: A3
+    condition: 自分から分かれた場合
+    steps:
+      - id: A3-1
+        text: システムは確認する
+        control: true
+        path: [A3-1, ListScreen]
+goals:
+  - id: G1
+    condition: 取得できた場合
+    steps:
+      - id: G1-1
+        text: システムは一覧を表示する
+        control: true
+        path: [B2, G1-1, ListScreen]
+  - id: G2
+    condition: ステップがない場合
+    steps: []
+  - id: G3
+    condition: steps だけ書いた場合
+    steps:
+  - id: G4
+    condition: steps を書いていない場合

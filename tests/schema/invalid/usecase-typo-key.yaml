@@ -1,0 +1,7 @@
+# 知らない項目（綴り間違い）は弾く
+id: UC-X
+name: x
+controller: X
+actor: User
+basics:
+  - { id: B1, text: a, contorl: true }

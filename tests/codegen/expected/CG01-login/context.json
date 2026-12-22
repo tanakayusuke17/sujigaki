@@ -1,0 +1,87 @@
+{
+  "version": "1",
+  "source": "cases/CG01-login.yaml",
+  "uc": {
+    "id": "UC-002",
+    "name": "ログインする",
+    "controller": "Login"
+  },
+  "scenes": {
+    "name": "LoginScenes",
+    "groups": {
+      "basics": [
+        {
+          "key": "会員はログイン画面でIDとパスワードを入力し_ログインボタンを押す",
+          "stepId": "B1",
+          "flowId": "basics",
+          "args": []
+        },
+        {
+          "key": "システムはアカウントを検索し_パスワードを照合する",
+          "stepId": "B2",
+          "flowId": "basics",
+          "args": [
+            {
+              "name": "アカウント",
+              "type": "Account"
+            }
+          ]
+        }
+      ],
+      "alternatives": [
+        {
+          "key": "パスワードが一致しない場合_システムはエラーメッセージを表示する",
+          "stepId": "A1-1",
+          "flowId": "A1",
+          "args": []
+        }
+      ],
+      "goals": [
+        {
+          "key": "パスワードが一致した場合_システムはトップ画面を表示する",
+          "stepId": "G1-1",
+          "flowId": "G1",
+          "args": []
+        }
+      ]
+    },
+    "tests": [
+      "パスワードが一致しない場合_システムはエラーメッセージを表示する",
+      "パスワードが一致した場合_システムはトップ画面を表示する"
+    ],
+    "entities": [
+      {
+        "id": "Account",
+        "label": "アカウント",
+        "type": "Account",
+        "from": "./src/domain"
+      }
+    ],
+    "imports": [
+      {
+        "from": "../../domain",
+        "types": [
+          "Account"
+        ]
+      }
+    ]
+  },
+  "testTree": {
+    "name": "UC-002 ログインする",
+    "its": [
+      "パスワードが一致した場合_システムはトップ画面を表示する"
+    ],
+    "children": [
+      {
+        "name": "パスワードが一致しない場合",
+        "its": [
+          "パスワードが一致した場合_システムはトップ画面を表示する"
+        ],
+        "children": [],
+        "nth": 1,
+        "sameNameCount": 1
+      }
+    ]
+  },
+  "routes": 2
+}

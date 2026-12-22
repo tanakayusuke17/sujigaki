@@ -1,0 +1,13 @@
+# sujigaki.config.yaml（TypeScript の例）
+input: scenarios/
+
+gen:
+  code:
+    lang: typescript
+    out:
+      generated: src/generated
+    entities:
+      from: ./src/domain        # Entity の型の import 元（アプリ側の型。"./" で始まればプロジェクトのルートからのパス）
+  test:
+    framework: vitest
+    out: tests/

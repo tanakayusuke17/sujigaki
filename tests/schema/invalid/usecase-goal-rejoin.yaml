@@ -1,0 +1,12 @@
+# goals には rejoin を書けない（R4）
+id: UC-X
+name: x
+controller: X
+actor: User
+basics:
+  - { id: B1, text: a, control: true }
+goals:
+  - id: G1
+    condition: c
+    steps: [{ id: G1-1, text: b, path: [B1] }]
+    rejoin: B1

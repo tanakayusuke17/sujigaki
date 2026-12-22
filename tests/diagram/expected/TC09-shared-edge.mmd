@@ -1,0 +1,9 @@
+flowchart LR
+  User["👤 ユーザー"]:::actor
+  ServiceListScreen[/サービス一覧画面/]:::boundary
+  B2((フロントはサービス一覧を表示する)):::control
+
+  User -->|"ユーザーはサービス一覧画面を開く"| ServiceListScreen
+  ServiceListScreen -->|"ユーザーはサービス一覧画面を開く"| B2
+  B2 --> ServiceListScreen
+  B2 -.->|"ユーザーが再読み込みした"| User

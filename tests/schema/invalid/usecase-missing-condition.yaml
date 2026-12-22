@@ -1,0 +1,10 @@
+# 分岐の condition は必須（R13）
+id: UC-X
+name: x
+controller: X
+actor: User
+basics:
+  - { id: B1, text: a, control: true }
+alternates:
+  - id: A1
+    steps: [{ id: A1-1, text: b, path: [B1] }]

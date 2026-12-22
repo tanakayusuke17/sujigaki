@@ -1,0 +1,16 @@
+flowchart LR
+  User["👤 ユーザー"]:::actor
+  ServiceListScreen[/サービス一覧画面/]:::boundary
+  ErrorScreen[/エラー画面/]:::boundary
+  B2((フロントはサービス情報を取得する)):::control
+  G1_1((フロントはエラーを表示する)):::control
+  G2_1((フロントは共通エラー処理を呼び出す)):::control
+  ExampleData[(サービス情報)]:::entity
+
+  User -->|"ユーザーはサービス一覧画面を開く"| ServiceListScreen
+  ServiceListScreen -->|"ユーザーはサービス一覧画面を開く"| B2
+  B2 --- ExampleData
+  B2 -.->|"予期せぬエラーが発生した場合"| G1_1
+  G1_1 -.-> ErrorScreen
+  B2 -.->|"その他のエラーが発生した場合"| G2_1
+  G2_1 -.-> G1_1

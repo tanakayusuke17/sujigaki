@@ -1,0 +1,16 @@
+flowchart LR
+  User["👤 ユーザー"]:::actor
+  ServiceListScreen[/サービス一覧画面/]:::boundary
+  B2((フロントはサービス情報と下書きを取得する)):::control
+  B3((フロントは一覧を表示する)):::control
+  ExampleData[(サービス情報)]:::entity
+  ExampleDraft[(〇〇の下書き)]:::entity
+
+  User -->|"ユーザーはサービス一覧画面を開く"| ServiceListScreen
+  ServiceListScreen -->|"ユーザーはサービス一覧画面を開く"| B2
+  B2 --- ExampleData
+  B2 --- ExampleDraft
+  B2 --> B3
+  B3 --- ExampleData
+  B3 --- ExampleDraft
+  B3 --> ServiceListScreen

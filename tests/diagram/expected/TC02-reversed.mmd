@@ -1,0 +1,13 @@
+flowchart LR
+  User["👤 ユーザー"]:::actor
+  TopScreen[/トップ画面/]:::boundary
+  ServiceListScreen[/サービス一覧画面/]:::boundary
+  B2((フロントはサービス情報を取得する)):::control
+  B3((フロントはサービス一覧を表示する)):::control
+  ExampleData[(サービス情報)]:::entity
+
+  User -->|"ユーザーはサービス一覧画面を開く"| TopScreen
+  TopScreen -->|"ユーザーはサービス一覧画面を開く"| B2
+  B2 --- ExampleData
+  ServiceListScreen --> B3
+  B3 --> B2

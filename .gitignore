@@ -1,0 +1,3 @@
+node_modules/
+# 生成物（図など。設計書 §3.3: 生成物はコミットしない）。examples/template-java/build/ は例のテストに要るので対象外
+/build/

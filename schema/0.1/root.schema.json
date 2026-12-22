@@ -1,0 +1,56 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://sujigaki.dev/schema/0.1/root.schema.json",
+  "title": "Sujigaki ルートファイル",
+  "description": "sujigaki.yaml。要素カタログとユースケースを $ref で読み込む（設計書 §3.3）。1 ファイルにすべて書く形式（§3.1）も受け付ける。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["sujigaki", "info"],
+  "properties": {
+    "sujigaki": {
+      "description": "仕様フォーマットのバージョン。",
+      "enum": [0.1, "0.1"]
+    },
+    "info": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "version"],
+      "properties": {
+        "title": { "description": "システム名。", "type": "string", "minLength": 1 },
+        "version": { "description": "シナリオ群のバージョン。", "type": ["string", "number"] },
+        "description": { "type": "string" }
+      }
+    },
+    "elements": {
+      "description": "要素カタログ。ファイルを $ref で読み込む（glob 可）か、直接書く。",
+      "oneOf": [
+        { "type": "array", "items": { "$ref": "#/definitions/fileRef" } },
+        { "$ref": "elements.schema.json" }
+      ]
+    },
+    "usecases": {
+      "description": "ユースケース。ファイルを $ref で読み込む（glob 可）か、直接書く。",
+      "type": "array",
+      "items": {
+        "oneOf": [
+          { "$ref": "#/definitions/fileRef" },
+          { "$ref": "usecase.schema.json" }
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "fileRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["$ref"],
+      "properties": {
+        "$ref": {
+          "description": "読み込むファイル（このファイルからの相対パス。glob 可。例: ./usecases/*.yaml）。",
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,17 @@
+# 分岐元は path だけで決まる: 最初のステップの path の先頭（ほかのフローの control）。自分の ID は分岐元のすぐ後ろに補う
+id: TC14
+name: path で分岐元を決める
+controller: tc14
+actor: User
+basics:
+  - { id: B1, text: ユーザーはサービス一覧画面を開く, path: [User, ServiceListScreen, B2] }
+  - { id: B2, text: フロントはサービス情報を取得する, control: true, path: [ExampleData] }
+alternates:
+  - id: A1
+    condition: 取得に失敗した場合
+    steps:
+      - { id: A1-1, text: フロントはエラーを表示する, control: true, path: [B2, ErrorScreen] }   # → [B2, A1-1, ErrorScreen]
+  - id: A2
+    condition: 分岐元を書き忘れた場合
+    steps:
+      - { id: A2-1, text: フロントは何かする, control: true, path: [ErrorScreen] }            # 先頭が分岐元でない → R4（生成は止めない）

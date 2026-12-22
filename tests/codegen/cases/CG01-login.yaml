@@ -1,0 +1,34 @@
+# 設計書 §3.1 / §5.2 の例（UC-002 ログインする）そのまま。
+# 確かめること: 型名（controller の先頭を大文字 + Scenes）、basics は text・分岐は condition_text、
+#   Entity が引数になる（引数名はラベル）、rejoin で戻ったルート
+id: UC-002
+name: ログインする
+controller: Login
+actor: User
+preconditions: [会員登録済みである]
+postconditions: [ログイン状態になる]
+basics:
+  - id: B1
+    text: 会員はログイン画面でIDとパスワードを入力し、ログインボタンを押す
+    path: [User, LoginScreen, B2]
+  - id: B2
+    text: システムはアカウントを検索し、パスワードを照合する
+    control: true
+    path: [B2, Account]
+alternates:
+  - id: A1
+    condition: パスワードが一致しない場合
+    steps:
+      - id: A1-1
+        text: システムはエラーメッセージを表示する
+        control: true
+        path: [B2, A1-1, LoginScreen]
+    rejoin: B1
+goals:
+  - id: G1
+    condition: パスワードが一致した場合
+    steps:
+      - id: G1-1
+        text: システムはトップ画面を表示する
+        control: true
+        path: [B2, G1-1, TopScreen, User]

@@ -1,0 +1,72 @@
+{
+  "version": "1",
+  "source": "cases/CG06-unknown-source.yaml",
+  "uc": {
+    "id": "UC-006",
+    "name": "分岐元がわからない",
+    "controller": "unknownSource"
+  },
+  "scenes": {
+    "name": "UnknownSourceScenes",
+    "groups": {
+      "basics": [
+        {
+          "key": "会員は画面を開く",
+          "stepId": "B1",
+          "flowId": "basics",
+          "args": []
+        },
+        {
+          "key": "システムは一覧を取得する",
+          "stepId": "B2",
+          "flowId": "basics",
+          "args": []
+        }
+      ],
+      "alternatives": [
+        {
+          "key": "人の操作から分かれた場合_システムはエラーを表示する",
+          "stepId": "A1-1",
+          "flowId": "A1",
+          "args": []
+        },
+        {
+          "key": "path_を書いていない場合_システムは再読み込みする",
+          "stepId": "A2-1",
+          "flowId": "A2",
+          "args": []
+        },
+        {
+          "key": "自分から分かれた場合_システムは確認する",
+          "stepId": "A3-1",
+          "flowId": "A3",
+          "args": []
+        }
+      ],
+      "goals": [
+        {
+          "key": "取得できた場合_システムは一覧を表示する",
+          "stepId": "G1-1",
+          "flowId": "G1",
+          "args": []
+        }
+      ]
+    },
+    "tests": [
+      "人の操作から分かれた場合_システムはエラーを表示する",
+      "path_を書いていない場合_システムは再読み込みする",
+      "自分から分かれた場合_システムは確認する",
+      "取得できた場合_システムは一覧を表示する"
+    ],
+    "entities": [],
+    "imports": []
+  },
+  "testTree": {
+    "name": "UC-006 分岐元がわからない",
+    "its": [
+      "取得できた場合_システムは一覧を表示する"
+    ],
+    "children": []
+  },
+  "routes": 1
+}

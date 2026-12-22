@@ -1,0 +1,32 @@
+// このファイルは suji gen test が生成した雛形（初回のみ生成・コミットする。以降は手で書き足す）
+// 生成元: <%= it.source %> — <%= it.uc.id %> <%= it.uc.name %>（controller: <%= it.uc.controller %>）
+package <%= it.options.package %>;
+
+import <%= it.options.package %>.scenes.<%= it.scenes.name %>;
+import io.sujigaki.Goal;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Test;
+
+<%
+// describe の木を @Nested クラスで書き出す。同じ名前のクラスは作れないので、同じ名前が並ぶときは _1, _2 … を付ける
+const S = it.scenes.name;
+const out = [];
+const body = (n, ind) => {
+  const parts = [
+    ...n.its.map((t) => () => out.push(
+      `${ind}@Test`, `${ind}@Goal(${S}.Tests.${it.ident(t)})`, `${ind}@DisplayName(${JSON.stringify(t)})`, `${ind}void ${it.ident(t)}() {}`)),
+    ...n.children.map((c) => () => {
+      const cls = it.ident(c.name) + (c.sameNameCount > 1 ? `_${c.nth}` : "");
+      out.push(`${ind}@Nested`, `${ind}@DisplayName(${JSON.stringify(c.name)})`, `${ind}class ${cls} {`);
+      body(c, ind + "  ");
+      out.push(`${ind}}`);
+    }),
+  ];
+  parts.forEach((p, i) => { if (i) out.push(""); p(); });
+};
+out.push(`@DisplayName(${JSON.stringify(it.testTree.name)})`, `class ${S}Test {`);
+body(it.testTree, "  ");
+out.push("}");
+-%>
+<%= out.join("\n") %>

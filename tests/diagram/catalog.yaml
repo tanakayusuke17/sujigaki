@@ -1,0 +1,12 @@
+# テスト用の要素カタログ（テンプレートのカタログを書き換えてもテストが壊れないよう、別に持つ）
+actors:
+  User: { label: ユーザー }
+boundaries:
+  TopScreen: { label: トップ画面 }
+  ServiceListScreen: { label: サービス一覧画面 }
+  ErrorScreen: { label: エラー画面 }
+controls:
+  DoSomething: { label: 〇〇する }
+entities:
+  ExampleData: { label: サービス情報 }
+  ExampleDraft: { label: 〇〇の下書き }

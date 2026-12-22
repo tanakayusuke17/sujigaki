@@ -1,0 +1,79 @@
+{
+  "version": "1",
+  "source": "cases/CG05-keys.yaml",
+  "uc": {
+    "id": "UC-005",
+    "name": "キーを作る",
+    "controller": "makeKeys"
+  },
+  "scenes": {
+    "name": "MakeKeysScenes",
+    "groups": {
+      "basics": [
+        {
+          "key": "会員は画面を開く_",
+          "stepId": "B1",
+          "flowId": "basics",
+          "args": []
+        },
+        {
+          "key": "システムは_全件の_一覧を取得する",
+          "stepId": "B2",
+          "flowId": "basics",
+          "args": []
+        },
+        {
+          "key": "会員は画面を開く__B3",
+          "stepId": "B3",
+          "flowId": "basics",
+          "args": []
+        }
+      ],
+      "alternatives": [],
+      "goals": [
+        {
+          "key": "一覧がある場合_システムは一覧を並べ替える",
+          "stepId": "G1-1",
+          "flowId": "G1",
+          "args": []
+        },
+        {
+          "key": "一覧がある場合_システムは一覧_画面を表示する",
+          "stepId": "G1-2",
+          "flowId": "G1",
+          "args": []
+        },
+        {
+          "key": "システムはエラーを表示する",
+          "stepId": "G2-1",
+          "flowId": "G2",
+          "args": []
+        },
+        {
+          "key": "システムはエラーを表示する_G3_1",
+          "stepId": "G3-1",
+          "flowId": "G3",
+          "args": []
+        }
+      ]
+    },
+    "tests": [
+      "一覧がある場合_システムは一覧を並べ替える",
+      "一覧がある場合_システムは一覧_画面を表示する",
+      "システムはエラーを表示する",
+      "システムはエラーを表示する_G3_1"
+    ],
+    "entities": [],
+    "imports": []
+  },
+  "testTree": {
+    "name": "UC-005 キーを作る",
+    "its": [
+      "一覧がある場合_システムは一覧_画面を表示する",
+      "システムはエラーを表示する",
+      "システムはエラーを表示する_G3_1"
+    ],
+    "children": []
+  },
+  "routes": 3
+}

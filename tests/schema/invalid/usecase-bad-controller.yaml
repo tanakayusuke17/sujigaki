@@ -1,0 +1,7 @@
+# controller は英字の識別子（R7）
+id: UC-X
+name: x
+controller: ログイン
+actor: User
+basics:
+  - { id: B1, text: a }

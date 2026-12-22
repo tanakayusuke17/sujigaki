@@ -1,0 +1,29 @@
+# CG03 と同じ UC で、B2 から B3 への線を書かない（B3 の path に B2 がない）。
+# 確かめること: 分岐のあるステップから次のステップへは、図に線があるときだけ進む（§5.3）。
+#   B2 では必ず A1 に進み、A1 から B1 に戻った後は A1 を通れないので、ルートは 1 本もできない。
+#   （いまのルールのままの結果。書いた人が気づきにくい点は設計書の未決事項を参照）
+id: UC-004
+name: 注文一覧を見る（線なし）
+controller: viewOrdersNotLinked
+actor: User
+basics:
+  - id: B1
+    text: 会員は注文一覧を開く
+    path: [User, ListScreen, B2]
+  - id: B2
+    text: システムは注文を取得する
+    control: true
+    path: [Order]
+  - id: B3
+    text: システムは注文一覧を表示する
+    control: true
+    path: [ListScreen, User]
+alternates:
+  - id: A1
+    condition: 取得に失敗した場合
+    steps:
+      - id: A1-1
+        text: システムはリトライダイアログを表示する
+        control: true
+        path: [B2, RetryDialog, User]
+    rejoin: B1

@@ -1,0 +1,107 @@
+{
+  "version": "1",
+  "source": "cases/CG08-entity-import-from.yaml",
+  "uc": {
+    "id": "UC-008",
+    "name": "注文を確定する",
+    "controller": "placeOrder"
+  },
+  "scenes": {
+    "name": "PlaceOrderScenes",
+    "groups": {
+      "basics": [
+        {
+          "key": "会員は確定ボタンを押す",
+          "stepId": "B1",
+          "flowId": "basics",
+          "args": []
+        },
+        {
+          "key": "システムは注文を確定する",
+          "stepId": "B2",
+          "flowId": "basics",
+          "args": [
+            {
+              "name": "カート",
+              "type": "Cart"
+            },
+            {
+              "name": "クーポン",
+              "type": "Coupon"
+            },
+            {
+              "name": "注文",
+              "type": "Order"
+            }
+          ]
+        }
+      ],
+      "alternatives": [],
+      "goals": [
+        {
+          "key": "確定できた場合_システムは請求書を発行する",
+          "stepId": "G1-1",
+          "flowId": "G1",
+          "args": [
+            {
+              "name": "請求書",
+              "type": "InvoiceRecord"
+            }
+          ]
+        }
+      ]
+    },
+    "tests": [
+      "確定できた場合_システムは請求書を発行する"
+    ],
+    "entities": [
+      {
+        "id": "Cart",
+        "label": "カート",
+        "type": "Cart",
+        "from": "@acme/shop"
+      },
+      {
+        "id": "Coupon",
+        "label": "クーポン",
+        "type": "Coupon",
+        "from": "@acme/shop"
+      },
+      {
+        "id": "Order",
+        "label": "注文",
+        "type": "Order",
+        "from": null
+      },
+      {
+        "id": "Invoice",
+        "label": "請求書",
+        "type": "InvoiceRecord",
+        "from": "./src/billing"
+      }
+    ],
+    "imports": [
+      {
+        "from": "@acme/shop",
+        "types": [
+          "Cart",
+          "Coupon"
+        ]
+      },
+      {
+        "from": "../../billing",
+        "types": [
+          "InvoiceRecord"
+        ]
+      }
+    ]
+  },
+  "testTree": {
+    "name": "UC-008 注文を確定する",
+    "its": [
+      "確定できた場合_システムは請求書を発行する"
+    ],
+    "children": []
+  },
+  "routes": 1
+}

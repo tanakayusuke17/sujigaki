@@ -1,0 +1,101 @@
+# 設計書 §5.3 の例（UC-001 アプリを起動する。ルートは 10 本）。examples/template の UC-001 の写し。
+# 確かめること: 分岐の入れ子、rejoin で戻ってからのルート、同じ分岐は 1 ルートで 1 回、
+#   1 つの describe に it は 1 つ（同じ名前の describe を並べる）、Java のクラス名の連番、
+#   rejoin 先が goals のステップ（A4 → G1-1）
+id: UC-001
+name: アプリを起動する
+controller: Launch          # Scenes 型・テストの名前（英字）
+actor: User
+
+preconditions:
+  - 
+postconditions:
+  - 
+
+# この UC でしか使わない要素（任意）
+elements:
+  boundaries:
+    HomeScreen: { label: ホーム画面 }
+
+# 基本フロー（分岐するところまで）
+basics:
+  - id: B1
+    text: ユーザはアプリを起動する
+    path: [User, HomeScreen, B2]
+  - id: B2
+    text: アプリはスプラッシュ画面を表示する
+    control: true
+    path: [B2, SplashScreen]
+  - id: B3
+    text: 起動を検知する
+    control: true
+    path: [B2, B3]
+  - id: B4
+    text: UDIDがあるか確認する
+    control: true
+    path: [B4]
+
+# 代替フロー（寄り道。なければ空のまま）
+alternates:
+  - id: A1
+    condition: 初回起動の場合
+    steps:
+      - id: A1-1
+        text: 何もしない
+        control: true
+        path: [B3, A1-1]
+    rejoin: B4
+  - id: A2
+    condition: 二回目以降の起動の場合
+    steps:
+      - id: A2-1
+        text: 状態を変化する
+        control: true
+        path: [B3, A2-1]
+    rejoin: B4
+  - id: A3
+    condition: udidなし
+    steps:
+      - id: A3-1
+        text: udidを取得する
+        control: true
+        path: [B4, A3-1]
+  - id: A4
+    condition: udidが取得できた場合
+    steps:
+      - id: A4-1
+        text: アプリはUDIDを保存する
+        control: true
+        path: [A3-1, A4-1]
+    rejoin: G1-1
+
+# ゴール（分岐して終わる結末）。1 ゴール = 1 テスト
+goals:
+  - id: G1
+    condition: udidがある場合
+    steps:
+      - id: G1-1
+        text: 不正アプリを使用しているか確認する
+        control: true
+        path: [B4, G1-1]
+  - id: G2
+    condition: 通信結果の取得に失敗した場合
+    steps:
+      - id: G2-1
+        text: アプリはリトライダイアログを表示する
+        control: true
+        path: [A3-1, G2-1, RetryDialog]
+  - id: G3
+    condition: 予期せぬエラーが発生した場合
+    steps:
+      - id: G3-1
+        text: アプリはリトライダイアログを表示する
+        control: true
+        path: [A3-1, G3-1, RetryDialog]
+  - id: G4
+    condition: その他のエラーが発生した場合
+    steps:
+      - id: G4-1
+        text: 共通通信エラーを処理するユースケースを呼び出す
+        control: true
+        path: [A3-1, G4-1]

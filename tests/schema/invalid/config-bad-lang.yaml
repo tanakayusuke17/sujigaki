@@ -1,0 +1,4 @@
+# lang は typescript | java
+gen:
+  code:
+    lang: kotlin

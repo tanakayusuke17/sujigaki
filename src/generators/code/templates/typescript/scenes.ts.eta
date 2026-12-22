@@ -1,0 +1,17 @@
+// このファイルは suji gen code が生成した（毎回上書き・コミットしない）
+// 生成元: <%= it.source %> — <%= it.uc.id %> <%= it.uc.name %>（controller: <%= it.uc.controller %>）
+import type { Empty } from "@sujigaki/runtime";
+<% for (const im of it.scenes.imports) { -%>
+import type { <%= im.types.join(", ") %> } from "<%= im.from %>";
+<% } -%>
+
+/** <%= it.uc.id %> <%= it.uc.name %> */
+export type <%= it.scenes.name %> = {
+<% for (const g of ["basics", "alternatives", "goals"]) { -%>
+  <%= g %>: {
+<% for (const x of it.scenes.groups[g]) { -%>
+    <%= x.key %>: <%= x.args.length ? "{ " + x.args.map((a) => `${a.name}: ${a.type}`).join("; ") + " }" : "Empty" %>;
+<% } -%>
+  };
+<% } -%>
+};

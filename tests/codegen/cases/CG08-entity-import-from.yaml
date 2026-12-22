@@ -1,0 +1,28 @@
+# import 元の決め方（§5.2。TypeScript のみ。options.yaml で既定の import 元をなしにしている）。
+# 確かめること: カタログの from（モジュール名）はそのまま、"./" で始まる from は Scenes 型のファイルからの相対パスに直す、
+#   同じ import 元は 1 行にまとめる、import 元がどこにもない Entity は import しない
+id: UC-008
+name: 注文を確定する
+controller: placeOrder
+actor: User
+elements:
+  entities:
+    Cart: { label: カート, from: "@acme/shop" }
+    Coupon: { label: クーポン, from: "@acme/shop" }
+    Invoice: { label: 請求書, type: InvoiceRecord, from: ./src/billing }
+basics:
+  - id: B1
+    text: 会員は確定ボタンを押す
+    path: [User, TopScreen, B2]
+  - id: B2
+    text: システムは注文を確定する
+    control: true
+    path: [Cart, Coupon, Order]
+goals:
+  - id: G1
+    condition: 確定できた場合
+    steps:
+      - id: G1-1
+        text: システムは請求書を発行する
+        control: true
+        path: [B2, G1-1, Invoice]

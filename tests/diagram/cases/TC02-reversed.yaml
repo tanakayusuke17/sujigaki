@@ -1,0 +1,9 @@
+# path を逆順に書いた（自分を途中に置き、画面 → 自分 → 前の処理 の順）
+id: TC02
+name: 逆順
+controller: tc02
+actor: User
+basics:
+  - { id: B1, text: ユーザーはサービス一覧画面を開く, path: [User, TopScreen, B2] }
+  - { id: B2, text: フロントはサービス情報を取得する, control: true, path: [ExampleData] }
+  - { id: B3, text: フロントはサービス一覧を表示する, control: true, path: [ServiceListScreen, B3, B2] }

@@ -1,0 +1,32 @@
+# goals が 1 つもない UC。
+# 確かめること: 基本フローの最後のステップを goals にも入れる（§5.2）。基本フローの終わりで 1 ルート。
+#   B2 から B3 へは path に線があるので（[B2, B3, ...]）、分岐のほかに B3 へもそのまま進む（§5.3）
+id: UC-003
+name: 注文一覧を見る
+controller: viewOrders
+actor: User
+basics:
+  - id: B1
+    text: 会員は注文一覧を開く
+    path: [User, ListScreen, B2]
+  - id: B2
+    text: システムは注文を取得する
+    control: true
+    path: [Order]
+  - id: B3
+    text: システムは注文一覧を表示する
+    control: true
+    path: [B2, B3, ListScreen, User]
+alternates:
+  - id: A1
+    condition: 取得に失敗した場合
+    steps:
+      - id: A1-1
+        text: システムはリトライダイアログを表示する
+        control: true
+        path: [B2, RetryDialog, User]
+      - id: A1-2
+        text: 会員はリトライを押す
+        path: [User, RetryDialog, B2]
+    rejoin: B1
+goals:

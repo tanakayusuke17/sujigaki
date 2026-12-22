@@ -1,0 +1,90 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://sujigaki.dev/schema/0.1/config.schema.json",
+  "title": "Sujigaki 設定ファイル",
+  "description": "sujigaki.config.yaml。出力先・言語・テンプレートなど（設計書 §6.2）。CLI 引数が優先する。",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "input": {
+      "description": "入力。ディレクトリ（ルートの sujigaki.yaml を探す）、ルートファイル、単一の yaml のどれか。",
+      "type": "string"
+    },
+    "gen": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "existing": {
+          "description": "既存ファイルの扱い（初回だけ生成する層）。skip: 既存は残す / force: 作り直す（設計書 §6.1）。",
+          "enum": ["skip", "force"]
+        },
+        "code": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "lang": { "description": "生成する言語。", "enum": ["typescript", "java"] },
+            "package": { "description": "Java のパッケージ名（Java のみ）。", "type": "string" },
+            "stubs": { "description": "実装スタブを出すか（既定 false）。", "type": "boolean" },
+            "out": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "generated": { "description": "毎回上書きする層（Scenes 型）の出力先。コミットしない。", "type": "string" },
+                "stubs": { "description": "実装スタブの出力先（stubs: true のときのみ）。", "type": "string" }
+              }
+            },
+            "entities": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "from": {
+                  "description": "Entity の型の import 元（アプリ側）。TS はモジュール名か \"./\" で始まるプロジェクトのルートからのパス、Java はパッケージ名。カタログの from が優先。",
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "test": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "framework": { "enum": ["vitest", "junit5"] },
+            "out": { "description": "テスト雛形の出力先（コミットする）。", "type": "string" }
+          }
+        },
+        "diagram": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "format": { "description": "md に埋め込む図の形式（設計書 §5.1）。出すのは md だけ（mmd / html / puml・画像は作らない）。", "enum": ["mermaid", "plantuml"], "default": "mermaid" },
+            "out": { "description": "図の出力先（コミットしない）。", "type": "string" }
+          }
+        },
+        "docs": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "out": { "description": "ドキュメントの出力先（コミットしない）。", "type": "string" }
+          }
+        }
+      }
+    },
+    "templates": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "extends": {
+          "description": "共有テンプレート（例: builtin:spring-boot、社内 npm パッケージ）。設計書 §5.5。",
+          "type": "string"
+        }
+      }
+    },
+    "rules": {
+      "description": "info の表示の有効/無効（設計書 §4）。",
+      "type": "object",
+      "propertyNames": { "pattern": "^R[0-9]+$" },
+      "additionalProperties": { "enum": ["on", "off", true, false] }
+    }
+  }
+}
