@@ -1,0 +1,6 @@
+# ファイル分割（§3.3）。要素 ID の重複（カタログ同士・カタログとローカル・ローカル同士）と、他 UC のローカル要素の参照
+sujigaki: 0.1
+elements:
+  - $ref: ./elements/*.yaml
+usecases:
+  - $ref: ./usecases/*.yaml

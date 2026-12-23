@@ -1,0 +1,2 @@
+usecases:
+  - $ref: ./usecases/UC-9.yaml

@@ -2,7 +2,7 @@
 // 生成元: <%= it.source %> — <%= it.uc.id %> <%= it.uc.name %>（controller: <%= it.uc.controller %>）
 import { describe } from "vitest";
 import { scenes } from "@sujigaki/runtime/vitest";
-import type { <%= it.scenes.name %> } from "../src/generated/scenes/<%= it.scenes.name %>";
+import type { <%= it.scenes.name %> } from "<%= it.scenes.importFromTest ?? `../src/generated/scenes/${it.scenes.name}` %>";
 
 const s = scenes<<%= it.scenes.name %>>();
 

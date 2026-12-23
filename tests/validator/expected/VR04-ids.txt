@@ -1,0 +1,5 @@
+error: UC-1 / basics / B1: B1 が重複している（basics / B1 と同じ） (R14)
+error: UC-1 / basics / Screen: Screen は要素 ID と同じ（path で区別できない） (R14)
+error: UC-1 / B2: B2 が重複している（basics / B2 と同じ） (R14)
+info: UC-1 / basics / B1: basics の key が重複したので、ステップ ID を付けた（会員は画面を開く_B1） (R9)
+info: UC-1 / B2 / G2-1: goals の key が重複したので、ステップ ID を付けた（システムは終わる_G2_1） (R9)

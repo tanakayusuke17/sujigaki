@@ -701,7 +701,7 @@ describe("UC-001 アプリを起動する", () => {
 
 読み方: `初回起動の場合 > udidなし > 通信結果の取得に失敗した場合_…` = 「起動 → 初回起動なので何もせず B4 へ戻る → UDID がないので取得する → 通信に失敗してリトライダイアログを出して終わる」。
 
-参照実装: `tests/codegen/codegen-ref.mjs`（yaml → 生成用のデータ → テンプレートで Scenes 型・テスト雛形。§5.5）。ゴールデンテストは `tests/codegen/golden.mjs`（`cases/*.yaml` → `expected/`）。
+実装: `src/generators/code/`（yaml → 生成用のデータ → テンプレートで Scenes 型・テスト雛形。§5.5）。ゴールデンテストは `tests/codegen/golden.mjs`（`cases/*.yaml` → `expected/`）。
 
 ```java
 // src/test/java/.../LaunchScenesTest.java（初回のみ生成・コミットする）
@@ -799,6 +799,7 @@ scenes:
   tests: [初回起動の場合_何もしない, …]   # テストから参照できる名前（alternatives → goals の key）
   entities: [{ id: ServiceData, label: サービス情報, type: ServiceData, from: ./src/domain }]   # args で使う Entity
   imports:  [{ from: ../../domain, types: [ServiceData, UserData] }]   # import 元ごとにまとめ、TS の相対パスは解決済み
+  importFromTest: ../src/generated/scenes/LaunchScenes   # TS のみ: テスト雛形から Scenes 型を import するパス（出力先の設定から決める）
 testTree:                       # §5.3 のルートを入れ子にしたもの（1 つの describe に it は 1 つに整え済み）
   name: UC-001 アプリを起動する
   its: []
@@ -839,18 +840,51 @@ suji templates diff                            # 上書き版と同梱版の差�
 suji init                        # scenarios/ の雛形 (§3.3) と sujigaki.config.yaml・JSON Schema 設定を作成
 suji validate  scenarios/        # 入力チェック (§4)。--strict で error があれば終了コード 1
 suji diagram   scenarios/        # ロバストネス図
-suji gen code  scenarios/        # Scenes 型（＋ 実装スタブ: 設定で有効にした場合）
+suji gen code  scenarios/        # Scenes 型（＋ 実装スタブ: 設定で有効にした場合。M5）
 suji gen test  scenarios/        # テスト雛形
-suji gen docs  scenarios/
-suji templates list|export|diff  # テンプレートのカスタマイズ (§5.5)
+suji gen docs  scenarios/        # M5
+suji templates list|export|diff  # テンプレートのカスタマイズ (§5.5)。M5
 # Phase 2
 suji extract   src/ -o scenario.extracted.yaml   # コードから逆生成
 suji check     scenarios/ src/                   # spec とコードの依存関係のズレ検出
 ```
 
-入力にはディレクトリ（ルートの `sujigaki.yaml` を探す）、ルートファイル、単一の yaml ファイル（3.1 の形式）のどれでも指定できる。
+入力にはディレクトリ（ルートの `sujigaki.yaml` を探す）、ルートファイル、単一の yaml ファイル（3.1 の形式）のどれでも指定できる。省略すると設定の `input`（既定 `scenarios/`）。
 言語・出力先・テンプレート・規則の有効/無効・既存ファイルの扱いは `sujigaki.config.yaml` に書く（§6.2）。
-CLI の `-l` / `-o` 等はその回だけ設定を上書きする用途で、普段は指定しない。
+CLI の `-l` 等はその回だけ設定を上書きする用途で、普段は指定しない。**出力先は設定ファイルだけで決める**（出力先の中のファイルの置き方は固定なので、CLI の `-o` は設けない）。
+
+**共通のオプション:**
+
+| オプション | 内容 |
+|---|---|
+| `-c, --config <file>` | 設定ファイル。既定はカレントディレクトリの `sujigaki.config.yaml`（なければ既定値だけで動く）。設定の中のパスは設定ファイルのあるディレクトリ（プロジェクトのルート）から、CLI で指定したパスはカレントディレクトリから |
+| `-l, --lang typescript\|java` | `gen code` / `gen test` の言語（`ts` も可）。テストのフレームワークはその言語の既定（vitest / junit5）になる |
+| `--uc <ID>` | `diagram` / `gen code` / `gen test` を 1 ユースケースだけにする |
+| `--format mermaid\|plantuml` | `diagram` の図の形式 |
+| `-h, --help` / `-v, --version` | |
+
+- **終了コード:** 0 = 成功、1 = `validate --strict` で入力の誤りがある、2 = コマンドの誤り（§4）。
+- `diagram` / `gen` は入力の誤りがあっても書き出し、最後に件数だけを出す（詳細は `suji validate` と図の md）。
+- controller のない UC（R7）は Scenes 型の名前を作れないので、`gen` ではその UC だけスキップして知らせる。
+
+**出力するファイル**（出力先の中のフォルダ分けは、いまは固定。テンプレートで変えられるようにするのは M5）:
+
+| | TypeScript | Java |
+|---|---|---|
+| Scenes 型 | `〈gen.code.out.generated〉/scenes/〈Name〉.ts` | `〈gen.code.out.generated〉/〈package のディレクトリ〉/scenes/〈Name〉.java` |
+| テスト雛形 | `〈gen.test.out〉/〈Name〉.test.ts` | `〈gen.test.out〉/〈package のディレクトリ〉/〈Name〉Test.java` |
+| 図 | `〈gen.diagram.out〉/〈UC の id〉.md` | 同左 |
+
+TS のテスト雛形は、Scenes 型をテスト雛形からの相対パスで import する（コンテキストの `scenes.importFromTest`。§5.5）。
+
+**`suji init`:** カレントディレクトリに次を作る。既にあるファイルは上書きせず「skipped (exists)」と出す。言語は `-l` で指定する（なければ聞く。聞けない環境では typescript）。
+
+| 作るもの | 中身 |
+|---|---|
+| `scenarios/` | §3.3 の構成のテンプレート（`examples/template/scenarios/` をコピー） |
+| `sujigaki.config.yaml` | 選んだ言語の既定値入り（§6.2） |
+| `.vscode/settings.json` | `yaml.schemas` で Schema を割り当てる（§3.5）。既にあれば書き換えず（コメントを壊さないため）、足す設定を表示する |
+| `.gitignore` | 生成物の行を追記する（TS: `/src/generated/`・`/build/sujigaki/`、Java: `/build/`）。既にある行は足さない |
 
 ### 6.1 既存ファイルの扱い（再生成の制御）
 
@@ -866,8 +900,8 @@ CLI の `-l` / `-o` 等はその回だけ設定を上書きする用途で、普
 | オプション | 動作 |
 |---|---|
 | (既定) `--skip-existing` | 既存ファイルはスキップし、**新しく増えた UC の分だけ**作成する。既存 UC に増えたルートは、`--dry-run` で差分を見て手で足す (§5.3) |
-| `--force` | 既存ファイルも含めて**一括で作り直す**（手の変更は消える。実行前に対象ファイル一覧を表示し確認、`--yes` で確認省略） |
-| `--dry-run` | 書き込みはせず、作成 / スキップ / 上書きされるファイルの一覧だけを出す |
+| `--force` | 既存ファイルも含めて**一括で作り直す**（手の変更は消える。実行前に対象ファイル一覧を表示し確認、`--yes` で確認省略。確認できない環境（CI など）で `--yes` がなければ終了コード 2 で止める） |
+| `--dry-run` | 書き込みはせず、作成 / スキップ / 上書きされるファイルの一覧を出す。スキップする既存のテスト雛形が新しい雛形と違えば、その差分（unified 形式）も出す |
 
 ```
 suji gen test scenarios/              # 新規分だけ作成（既存はスキップ）
@@ -915,7 +949,7 @@ templates:
   extends: builtin:spring-boot  # 任意 (§5.5)
 
 rules:
-  R8: off                       # info の表示の有効/無効 (§4)
+  R8: off                       # info の表示の有効/無効 (§4)。切り替えられるのは info（R8・R9）だけ
 ```
 
 **既定値**（設定を省略した場合。言語の慣習に従う）:
@@ -927,10 +961,13 @@ rules:
 | `gen.test.out` | `tests/` | `src/test/java` |
 | `gen.diagram.out` / `gen.docs.out` | `build/sujigaki/diagrams` / `build/sujigaki/docs` | 同左 |
 
-- 出力先の**中のフォルダ分け**（`scenes/` や、Spring 流の `service/`・`controller/` など）はテンプレート側で決める（§5.5）。設定ファイルは層ごとの「根っこ」だけを持つ。
+- 出力先の**中のフォルダ分け**（`scenes/` や、Spring 流の `service/`・`controller/` など）はテンプレート側で決める（§5.5。M5。いまは §6 の表のとおり固定）。設定ファイルは層ごとの「根っこ」だけを持つ。
+- 設定ファイルは `schema/0.1/config.schema.json` でチェックする。知らない項目・使えない値はコマンドの誤り（終了コード 2、項目ごとに出す）。`gen.code.lang` と `gen.test.framework` の組み合わせ違い（typescript と junit5 など）も同じ。
+- `rules` で切り替えられるのは info の規則（R8・R9）だけ。error の規則を書くとコマンドの誤り。
+- まだない機能の設定: `templates.extends` はコマンドの誤り（M5）。`gen.code.stubs: true` は「まだ生成しない」と知らせて続ける。
 - `suji init` は言語を聞いて、既定値入りの `sujigaki.config.yaml` を作る。
 - TS で `src/generated` を使う場合は `.gitignore` に追加する（`suji init` が追記する）。Java の `build/` は通常すでに無視されている。
-- CLI 引数は設定より優先する（`-l` / `-o` / `--force` 等）。その回だけの上書き用。
+- CLI 引数は設定より優先する（`-l` / `--force` 等）。その回だけの上書き用。出力先を変える CLI 引数はない。
 
 ---
 
@@ -972,9 +1009,11 @@ export class Authenticate {
 sujigaki/
   schema/0.1/{usecase,elements,root,config}.schema.json   # §3.5
   src/
-    cli/            # コマンド定義
+    cli.ts          # suji コマンドの入口（package.json の bin）
+    cli/            # コマンド定義（main.ts）、validate / diagram / gen の中身（generate.ts）、init.ts、引数（args.ts）、差分（diff.ts）
+    config.ts       # 設定ファイルの読み込み・チェック・既定値 (§6.2)
     parser/         # yaml → IR
-    ir/             # 型定義 (UseCase, Element, Flow, Step, Goal, Edge)
+    ir/             # 型定義（Project, UseCase, Element, Flow, Step）、UC ごとの解釈（分岐元・path の展開）、Scenes の key
     validator/      # 入力チェック (§4)
     generators/
       diagram/{mermaid,plantuml}
@@ -992,18 +1031,23 @@ sujigaki/
     template-java/   # Java の例
   tests/
     diagram/        # §5.1 の生成ルールのゴールデンテスト（cases/*.yaml → expected/*.mmd）
-    codegen/        # §5.2〜5.5 の参照実装（codegen-ref.mjs）＋ ゴールデンテスト（golden.mjs。cases/*.yaml → expected/）
+    codegen/        # §5.2〜5.5 のゴールデンテスト（cases/*.yaml → expected/<ケース>/、examples の生成物）
+    validator/      # §4 の入力チェックと Parser のゴールデンテスト（cases/ → expected/*.txt）
+    cli/            # §6 の CLI のテスト（init・例の生成し直し・既存ファイルの扱い・終了コード）
     schema/         # §3.5 の JSON Schema のテスト（valid/・invalid/）
 ```
 
 ## 10. マイルストーン
 
-生成のルールは参照実装（`tests/diagram/diagram-ref.mjs`・`tests/codegen/codegen-ref.mjs`）とゴールデンテストで固めてある。本体はそれを移すところから始める。
+生成のルールはゴールデンテスト（`tests/diagram`・`tests/codegen`）で固めてある。最初は参照実装（スクリプト 2 本）で固め、M2 で本体（`src/`）に移した。
 
 1. **M1: JSON Schema**（済） — §3.5。yaml を書く人がエディタで補完・チェックを受けられる
-2. **M2: 本体の土台と参照実装の移植** — IR・Parser・Validator（§4）。図とコード生成のルールを参照実装から移し、ゴールデンテストが本体の出力で通る
-   - 先にコード生成（Scenes 型・テスト雛形）のゴールデンテストを足してから移す（ルールが移植中に変わらないように）→ 済（`tests/codegen/`）
-3. **M3: CLI** — `suji init` / `validate` / `diagram` / `gen code` / `gen test`、設定ファイル（§6）。`suji init` は `.vscode/settings.json` の Schema 割り当ても書く
+2. **M2: 本体の土台と参照実装の移植**（済） — IR・Parser・Validator（§4）。図とコード生成のルールを参照実装から移し、ゴールデンテストが本体の出力で通る
+   - 先にコード生成（Scenes 型・テスト雛形）のゴールデンテストを足してから移した（ルールが移植中に変わらないように）。参照実装は移植後に削除
+   - CLI ができるまでは仮のコマンド（`scripts/dev.mjs`）を使っていた。M3 で削除
+3. **M3: CLI**（済） — `suji init` / `validate` / `diagram` / `gen code` / `gen test`、設定ファイル（§6）。`suji init` は `.vscode/settings.json` の Schema 割り当ても書く
+   - 例（`examples/`）の生成物（UC-000・UC-001 の Scenes 型・テスト雛形）は見本としてコミットしておく。`npm run test:examples` は先に `suji gen code` でフォルダ内の Scenes 型を上書きしてから tsc・vitest を通す。コミット済みのものと同じになることは `tests/codegen`・`tests/cli` で確かめる
+   - `gen docs`・`templates`・`templates.extends`・実装スタブは M5
 4. **M4: ランタイムと例** — `@sujigaki/runtime`・`sujigaki-runtime`。TS・Java の例をビルドしてテストまで通す（Java は JDK のある環境で確認）
 5. **M5: ドキュメント生成・テンプレートのカスタマイズ（`suji templates`）・実装スタブ（任意）** — なくても使えるので後回し
 6. **M6 (Phase 2)**: 未テストの報告・extract・check

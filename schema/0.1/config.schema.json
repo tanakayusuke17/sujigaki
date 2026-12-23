@@ -81,7 +81,7 @@
       }
     },
     "rules": {
-      "description": "info の表示の有効/無効（設計書 §4）。",
+      "description": "info の表示の有効/無効（設計書 §4）。切り替えられるのは info の規則（R8・R9）だけ。",
       "type": "object",
       "propertyNames": { "pattern": "^R[0-9]+$" },
       "additionalProperties": { "enum": ["on", "off", true, false] }

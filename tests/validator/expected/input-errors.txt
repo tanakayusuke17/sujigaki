@@ -1,0 +1,4 @@
+tests/validator/input-errors/bad-yaml.yaml:4:1: yaml として読めない（Flow sequence in block collection must be sufficiently indented and end with a ] at line 4, column 1）
+tests/validator/input-errors/missing-ref/sujigaki.yaml: $ref ./usecases/UC-9.yaml が見つからない
+tests/validator/input-errors/no-such-file.yaml: ファイルが見つからない
+tests/validator/input-errors: sujigaki.yaml が見つからない

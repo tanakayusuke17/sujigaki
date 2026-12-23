@@ -1,0 +1,24 @@
+# UC の中の ID の重複（R14）と、key の重複（R9）
+sujigaki: 0.1
+elements:
+  actors: { User: { label: 会員 } }
+  boundaries: { Screen: { label: 画面 } }
+usecases:
+  - id: UC-1
+    name: ID の重複
+    controller: ids
+    actor: User
+    basics:
+      - { id: B1, text: 会員は画面を開く, path: [User, Screen, B2] }
+      - { id: B2, text: システムは確認する, control: true }
+      - { id: B1, text: 会員は画面を開く }
+      - { id: Screen, text: 要素と同じ ID }
+    goals:
+      - id: G1
+        condition: ""
+        steps:
+          - { id: G1-1, text: システムは終わる, control: true, path: [B2, G1-1] }
+      - id: B2
+        condition: ""
+        steps:
+          - { id: G2-1, text: システムは終わる, control: true, path: [B2, G2-1] }

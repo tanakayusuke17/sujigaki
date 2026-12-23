@@ -1,6 +1,6 @@
 {
   // Sujigaki の yaml に JSON Schema を割り当てる（拡張機能「YAML」redhat.vscode-yaml が必要）
-  // suji init が利用者のプロジェクトにも同じ設定を書く予定（設計書 §3.5）
+  // suji init が利用者のプロジェクトにも同じ設定を書く（設計書 §3.5・§6）
   "yaml.schemas": {
     "./schema/0.1/usecase.schema.json": ["**/scenarios/usecases/*.yaml", "tests/diagram/cases/*.yaml"],
     "./schema/0.1/elements.schema.json": ["**/scenarios/elements/*.yaml", "tests/diagram/catalog.yaml"],

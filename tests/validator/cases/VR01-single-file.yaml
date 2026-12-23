@@ -1,0 +1,41 @@
+# 単一ファイル（設計書 §3.1 の形式）。誤りなし
+sujigaki: 0.1
+info: { title: 会員サイト, version: 1.0.0 }
+elements:
+  actors:
+    User: { label: 会員 }
+  boundaries:
+    LoginScreen: { label: ログイン画面 }
+    TopScreen: { label: トップ画面 }
+  entities:
+    Account: { label: アカウント }
+usecases:
+  - id: UC-002
+    name: ログインする
+    controller: Login
+    actor: User
+    basics:
+      - id: B1
+        text: 会員はログイン画面でIDとパスワードを入力し、ログインボタンを押す
+        path: [User, LoginScreen, B2]
+      - id: B2
+        text: システムはアカウントを検索し、パスワードを照合する
+        control: true
+        path: [Account]
+    alternates:
+      - id: A1
+        condition: パスワードが一致しない場合
+        steps:
+          - id: A1-1
+            text: システムはエラーメッセージを表示する
+            control: true
+            path: [B2, LoginScreen]
+        rejoin: B1
+    goals:
+      - id: G1
+        condition: パスワードが一致した場合
+        steps:
+          - id: G1-1
+            text: システムはトップ画面を表示する
+            control: true
+            path: [B2, TopScreen, User]

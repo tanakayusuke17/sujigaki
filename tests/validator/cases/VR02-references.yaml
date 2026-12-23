@@ -1,0 +1,30 @@
+# 参照の誤り: R3（未定義の要素・control でないステップ）、R4（分岐元・rejoin）、R8（ステップのない分岐）
+sujigaki: 0.1
+elements:
+  actors: { User: { label: 会員 } }
+  boundaries: { Screen: { label: 画面 } }
+  entities: { Data: { label: データ } }
+usecases:
+  - id: UC-1
+    name: 参照
+    controller: refs
+    actor: User
+    basics:
+      - { id: B1, text: 会員は画面を開く, path: [User, Screen, B2] }
+      - { id: B2, text: システムは取得する, control: true, path: [Data, Missing] }
+      - { id: B3, text: 会員は戻る, path: [User, B1] }
+    alternates:
+      - id: A1
+        condition: 人の操作から分かれた場合
+        steps:
+          - { id: A1-1, text: システムはエラーを表示する, control: true, path: [B1, Screen] }
+        rejoin: B9
+      - id: A2
+        condition: ステップがまだない場合
+        steps:
+    goals:
+      - id: G1
+        condition: 取得できた場合
+        steps:
+          - { id: G1-1, text: システムは表示する, control: true, path: [B2, Screen] }
+        rejoin: B1

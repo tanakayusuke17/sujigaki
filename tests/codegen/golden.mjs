@@ -1,6 +1,6 @@
-// コード生成（Scenes 型・テスト雛形）のゴールデンテスト。設計書 §5.2 / §5.3 / §5.5
+// コード生成（Scenes 型・テスト雛形）のゴールデンテスト。設計書 §5.2 / §5.3 / §5.5。suji 本体（dist/）の出力を比べる
 //
-// 使い方:
+// 使い方（先に npm run build）:
 //   node golden.mjs                 … cases/*.yaml と examples/ を生成し、expected/ と例の生成物に比べる（違えば exit 1）
 //   node golden.mjs --update        … expected/ と例の生成物を書き直す（ルールを変えると決めたときだけ）
 //   node golden.mjs cases/CG01-login.yaml …   … 指定したケースだけ（examples は比べない）
@@ -15,7 +15,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import YAML from "yaml";
-import { buildContext, render } from "./codegen-ref.mjs";
+import { buildContext, loadFiles, loadInput, render, scenesName } from "../../dist/index.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repo = path.resolve(here, "../..");
@@ -52,13 +52,14 @@ const check = (label, file, actual) => {
 const result = (label, ok, note = "") => { ok ? passed++ : failed++; if (ok && !update) console.log(`ok   ${label}${note}`); };
 
 // ---- ケース（cases/*.yaml → expected/<ケース>/）----
-const catalog = read(path.join(here, "catalog.yaml"));
+const catalogFile = path.join(here, "catalog.yaml");
 const optionsAll = read(path.join(here, "options.yaml"));
 const PROJECT = path.resolve("/project");   // 仮のプロジェクトのルート（TS の相対 import を決めるためだけに使う）
 
 for (const file of caseFiles) {
   const name = path.basename(file).replace(/\.ya?ml$/, "");
-  const uc = read(file);
+  const project = loadFiles({ elements: [catalogFile], usecases: [file] });
+  const uc = project.usecases[0];
   const o = optionsAll[name] ?? {};
   const langs = o.langs ?? ["typescript", "java"];
   const ts = { entitiesFrom: "./src/domain", ...o.typescript };
@@ -68,8 +69,8 @@ for (const file of caseFiles) {
   let ok = true, scenesName = "";
 
   if (langs.includes("typescript")) {
-    const ctx = buildContext(catalog, uc, source, {
-      lang: "typescript", entitiesFrom: ts.entitiesFrom ?? undefined, projectRoot: PROJECT,
+    const ctx = buildContext(project, uc, {
+      lang: "typescript", source, entitiesFrom: ts.entitiesFrom ?? undefined, projectRoot: PROJECT,
       scenesOut: path.join(PROJECT, "src/generated/scenes/_.ts"),
     });
     scenesName = ctx.scenes.name;
@@ -79,7 +80,7 @@ for (const file of caseFiles) {
     ok = check(name, path.join(dir, `${scenesName}.test.ts`), out.test) && ok;
   }
   if (langs.includes("java")) {
-    const ctx = buildContext(catalog, uc, source, { lang: "java", entitiesFrom: java.entitiesFrom ?? undefined, pkg: java.pkg });
+    const ctx = buildContext(project, uc, { lang: "java", source, entitiesFrom: java.entitiesFrom ?? undefined, pkg: java.pkg });
     scenesName = ctx.scenes.name;
     const out = render(ctx, { lang: "java", pkg: java.pkg });
     ok = check(name, path.join(dir, `${scenesName}.java`), out.scenes) && ok;
@@ -96,33 +97,30 @@ for (const file of caseFiles) {
   result(name, ok, langs.length < 2 ? `（${langs.join(", ")} のみ）` : "");
 }
 
-// ---- 例（examples/）の生成物が、いまの参照実装・テンプレートの出力と同じか ----
+// ---- 例（examples/）の生成物が、いまの本体・テンプレートの出力と同じか ----
 if (!args.length) {
   const ex = path.join(repo, "examples/template");
-  const scenarios = path.join(ex, "scenarios");
-  const exCatalog = {};
-  for (const f of fs.readdirSync(path.join(scenarios, "elements")).filter((f) => /\.ya?ml$/.test(f)).sort())
-    for (const [kind, items] of Object.entries(read(path.join(scenarios, "elements", f)))) exCatalog[kind] = { ...exCatalog[kind], ...items };
+  // 例はルートファイル（scenarios/sujigaki.yaml の $ref）から本物の Parser で読む
+  const project = loadInput(path.join(ex, "scenarios"));
   const tsConfig = read(path.join(ex, "sujigaki.config.yaml"));
   const javaRoot = path.join(repo, "examples/template-java");
   const javaConfig = read(path.join(javaRoot, "sujigaki.config.yaml"));
   const pkg = javaConfig.gen.code.package;
   const pkgDir = pkg.replaceAll(".", "/");
 
-  for (const f of fs.readdirSync(path.join(scenarios, "usecases")).filter((f) => /\.ya?ml$/.test(f)).sort()) {
-    const uc = read(path.join(scenarios, "usecases", f));
-    const source = `scenarios/usecases/${f}`;
-    const name = uc.controller[0].toUpperCase() + uc.controller.slice(1) + "Scenes";
+  for (const uc of project.usecases) {
+    const source = path.relative(ex, uc.file).split(path.sep).join("/");
+    const name = scenesName(uc);
     const label = `examples ${uc.id}`;
     let ok = true;
 
     const tsScenes = path.join(ex, tsConfig.gen.code.out.generated, "scenes", `${name}.ts`);
-    const tsCtx = buildContext(exCatalog, uc, source, { lang: "typescript", entitiesFrom: tsConfig.gen.code.entities?.from, projectRoot: ex, scenesOut: tsScenes });
+    const tsCtx = buildContext(project, uc, { lang: "typescript", source, entitiesFrom: tsConfig.gen.code.entities?.from, projectRoot: ex, scenesOut: tsScenes });
     const tsOut = render(tsCtx, { lang: "typescript" });
     ok = check(label, tsScenes, tsOut.scenes) && ok;
     ok = check(label, path.join(ex, tsConfig.gen.test.out, `${name}.test.ts`), tsOut.test) && ok;
 
-    const jCtx = buildContext(exCatalog, uc, source, { lang: "java", entitiesFrom: javaConfig.gen.code.entities?.from, pkg });
+    const jCtx = buildContext(project, uc, { lang: "java", source, entitiesFrom: javaConfig.gen.code.entities?.from, pkg });
     const jOut = render(jCtx, { lang: "java", pkg });
     ok = check(label, path.join(javaRoot, javaConfig.gen.code.out.generated, pkgDir, "scenes", `${name}.java`), jOut.scenes) && ok;
     ok = check(label, path.join(javaRoot, javaConfig.gen.test.out, pkgDir, `${name}Test.java`), jOut.test) && ok;

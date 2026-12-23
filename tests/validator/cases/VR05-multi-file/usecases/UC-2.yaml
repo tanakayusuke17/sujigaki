@@ -1,0 +1,10 @@
+id: UC-2
+name: 他 UC のローカル要素を使う
+controller: two
+actor: User
+elements:
+  boundaries:
+    LocalScreen: { label: UC-1 と同じ ID }
+basics:
+  - { id: B1, text: 会員は開く, path: [User, Screen, B2] }
+  - { id: B2, text: システムは表示する, control: true, path: [Uc1Dialog] }   # UC-1 のローカル要素は見えない（R3）

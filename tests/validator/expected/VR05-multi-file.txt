@@ -1,0 +1,4 @@
+error: tests/validator/cases/VR05-multi-file/elements/b.yaml / elements / User: 要素 ID User が重複している（カタログ tests/validator/cases/VR05-multi-file/elements/a.yaml と同じ） (R14)
+error: UC-1 / elements / Screen: 要素 ID Screen が重複している（カタログ tests/validator/cases/VR05-multi-file/elements/a.yaml と同じ） (R14)
+error: UC-2 / elements / LocalScreen: 要素 ID LocalScreen が重複している（UC-1 のローカル定義と同じ） (R14)
+error: UC-2 / basics / B2 / path[0]: Uc1Dialog は UC-1 のローカル要素なので使えない（2 つ以上の UC で使う要素はカタログへ移す） (R3)

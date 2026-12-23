@@ -7,18 +7,42 @@
   "engines": {
     "node": ">=20"
   },
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "bin": {
+    "suji": "dist/cli.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "src/generators",
+    "schema",
+    "examples/template/scenarios"
+  ],
   "scripts": {
-    "test": "npm run test:diagram && npm run test:codegen && npm run test:schema && npm run test:examples",
-    "test:diagram": "cd tests/diagram && node diagram-ref.mjs catalog.yaml cases/*.yaml",
+    "build": "tsc -p tsconfig.json",
+    "suji": "node dist/cli.js",
+    "test": "npm run build && npm run test:diagram && npm run test:codegen && npm run test:validator && npm run test:cli && npm run test:schema && npm run test:examples",
+    "test:diagram": "node tests/diagram/golden.mjs",
     "test:codegen": "node tests/codegen/golden.mjs",
+    "test:validator": "node tests/validator/golden.mjs",
+    "test:cli": "node tests/cli/run.mjs",
     "test:schema": "node tests/schema/validate.mjs --all",
-    "test:examples": "tsc -p examples/template && vitest run --root examples/template"
+    "test:examples": "node dist/cli.js gen code -c examples/template/sujigaki.config.yaml && tsc -p examples/template && vitest run --root examples/template"
+  },
+  "dependencies": {
+    "eta": "^3.5.0",
+    "yaml": "^2.7.0"
   },
   "devDependencies": {
+    "@types/node": "^22.20.8",
     "ajv": "^8.17.1",
-    "eta": "^3.5.0",
     "typescript": "^5.7.0",
-    "vitest": "^5.1.2",
-    "yaml": "^2.7.0"
+    "vitest": "^5.1.2"
   }
 }

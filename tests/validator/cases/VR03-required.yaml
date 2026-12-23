@@ -1,0 +1,28 @@
+# 必須項目（R13）と controller（R7）。UC をまたぐ重複（UC の ID・controller）も
+sujigaki: 0.1
+elements:
+  actors: { User: { label: 会員 } }
+usecases:
+  - name: ID がない
+    actor: User
+    basics:
+      - { id: B1, text: 会員は開く }
+  - id: UC-2
+    name: 書きかけ
+    controller: 1st
+    basics:
+      - { id: B1, control: true }
+      - { text: ID のないステップ }
+    goals:
+      - steps:
+          - { id: G1-1, text: 終わる, control: true, path: [B1] }
+  - id: UC-2
+    name: ID と controller が重複
+    controller: dup
+    actor: User
+    basics:
+      - { id: B1, text: 会員は開く }
+  - id: UC-4
+    name: controller が重複
+    controller: dup
+    actor: User

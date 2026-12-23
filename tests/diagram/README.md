@@ -1,18 +1,15 @@
 # ロバストネス図の生成ルールのテスト
 
-設計書 §5.1「生成の手順」の文章だけを読んで実装した参照実装（`diagram-ref.mjs`）を使い、yaml の書き方が例と違う場合でも図が 1 通りに決まることを確かめるテスト。
+設計書 §5.1「生成の手順」のゴールデンテスト。suji 本体（`src/generators/diagram/`、`npm run build` で `dist/`）を使い、yaml の書き方が例と違う場合でも図が 1 通りに決まることを確かめるテスト。
 
 ```sh
 # expected/ と比較する（違えば exit 1）
-node diagram-ref.mjs catalog.yaml cases/*.yaml
+node tests/diagram/golden.mjs
 # ルールを変えたときに expected/ を書き直す
-node diagram-ref.mjs --update catalog.yaml cases/*.yaml
+node tests/diagram/golden.mjs --update
 ```
 
-`--emit <出力先> <カタログ> <UC の yaml>` でレビュー用の md（UC-xxx.md）を出せる（UC-000 の図はこれで生成）。
-`--format plantuml` を付けると md の図を PlantUML にする（既定は Mermaid。設計書 §5.1）。画像（SVG など）は作らない。
-
-依存: `yaml` パッケージ。`suji` 本体を実装したら、本体の出力をこの `expected/` と比べるテストに置き換える。
+比べるのは図の本体（ノードと線。`mermaidCore`）。レビュー用の md 全体は `suji diagram <入力>`（リポジトリでは `npm run suji -- diagram <入力>`） で出せる（`--format plantuml` で md の図を PlantUML にする。設計書 §5.1）。
 
 | ケース | 書き方 | 確かめること | 結果 |
 |---|---|---|---|
@@ -29,3 +26,4 @@ node diagram-ref.mjs --update catalog.yaml cases/*.yaml
 | TC11 | 分岐の最初が人の操作、`alternates` と `goals` の併用 | condition の位置、人の操作への合流 | condition は最初の線（User → 画面）。人の操作の text は出ない |
 | TC12 | `[ExampleData, ExampleDraft]` など Entity が並ぶ | Entity 同士をつなぐか | つながない。どれも直前の処理につなぐ |
 | TC13 | 別のフローが同じ向きの同じ線を通る | 重複した矢印 | ラベルのある線を残し、ラベルのない線を消す。全部ラベルなしなら 1 本 |
+| TC14 | 分岐の最初のステップの path の先頭に分岐元を書く（自分の ID は省略） | 分岐元の決め方、自分の ID を補う位置 | 分岐元 = path の先頭（ほかのフローの control）。自分の ID は分岐元のすぐ後ろに補う |

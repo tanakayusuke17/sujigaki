@@ -1,0 +1,12 @@
+id: UC-1
+name: ローカル定義
+controller: one
+actor: User
+elements:
+  boundaries:
+    Screen: { label: カタログと同じ ID }
+    LocalScreen: { label: UC-1 だけの画面 }
+    Uc1Dialog: { label: UC-1 だけのダイアログ }
+basics:
+  - { id: B1, text: 会員は開く, path: [User, LocalScreen, B2] }
+  - { id: B2, text: システムは表示する, control: true }

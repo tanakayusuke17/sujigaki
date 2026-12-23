@@ -1,0 +1,4 @@
+actors:
+  User: { label: 会員 }
+boundaries:
+  Screen: { label: 画面 }

@@ -1,6 +1,6 @@
 # コード生成（Scenes 型・テスト雛形）のルールのテスト
 
-設計書 §5.2（Scenes 型）・§5.3（テスト雛形）・§5.5（生成用のデータとテンプレート）のルールを、参照実装（`codegen-ref.mjs`）とゴールデンテストで固める。
+設計書 §5.2（Scenes 型）・§5.3（テスト雛形）・§5.5（生成用のデータとテンプレート）のルールを、ゴールデンテストで固める。suji 本体（`src/generators/code/`、`npm run build` で `dist/`）の出力を正解と比べる。
 
 ```sh
 npm run test:codegen                       # expected/ と examples/ の生成物に比べる（違えば exit 1）
@@ -11,8 +11,7 @@ node tests/codegen/golden.mjs tests/codegen/cases/CG01-login.yaml   # 1 ケー�
 - 1 ケース = `cases/<ケース>.yaml`（ユースケース 1 つ）。カタログは `catalog.yaml`（例・図のテストとは別）。
 - 正解は `expected/<ケース>/` に置く: `context.json`（生成用のデータ。ルールはここで決まる）、TS の Scenes 型・Vitest、Java の Scenes 型・JUnit 5。
 - 生成の条件は既定で TS: `entities.from: ./src/domain`（Scenes 型は `src/generated/scenes/` に置く）、Java: `entities.from: com.example.app.domain`・`package: com.example.app`。ケースごとの変更は `options.yaml`。
-- あわせて、`examples/template` と `examples/template-java` の生成物（Scenes 型・テスト雛形）が、いまの参照実装・テンプレートの出力と同じかも比べる。
-- `suji` 本体を実装したら、本体の出力をこの `expected/` と比べるテストに置き換える。
+- あわせて、`examples/template` と `examples/template-java` の生成物（Scenes 型・テスト雛形）が、いまの本体・テンプレートの出力と同じかも比べる。
 
 | ケース | 書き方 | 確かめること |
 |---|---|---|
