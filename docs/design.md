@@ -838,6 +838,7 @@ suji templates diff                            # 上書き版と同梱版の差�
 
 ```
 suji init                        # scenarios/ の雛形 (§3.3) と sujigaki.config.yaml・JSON Schema 設定を作成
+suji gen       scenarios/        # まとめて: validate → diagram → gen code → gen test（ふだんはこれだけ）
 suji validate  scenarios/        # 入力チェック (§4)。--strict で error があれば終了コード 1
 suji diagram   scenarios/        # ロバストネス図
 suji gen code  scenarios/        # Scenes 型（＋ 実装スタブ: 設定で有効にした場合。M5）
@@ -863,9 +864,17 @@ CLI の `-l` 等はその回だけ設定を上書きする用途で、普段は�
 | `--format mermaid\|plantuml` | `diagram` の図の形式 |
 | `-h, --help` / `-v, --version` | |
 
-- **終了コード:** 0 = 成功、1 = `validate --strict` で入力の誤りがある、2 = コマンドの誤り（§4）。
+- **終了コード:** 0 = 成功、1 = `validate --strict` / `gen --strict` で入力の誤りがある、2 = コマンドの誤り（§4）。
 - `diagram` / `gen` は入力の誤りがあっても書き出し、最後に件数だけを出す（詳細は `suji validate` と図の md）。
 - controller のない UC（R7）は Scenes 型の名前を作れないので、`gen` ではその UC だけスキップして知らせる。
+
+**`suji gen`（まとめて実行）:** 入力チェック → 図 → Scenes 型 → テスト雛形を順に行う。
+
+- 入力と設定は 1 回だけ読み、書き出すファイルを全部決めてから書く。コマンドの誤りなら何も書かずに止める（終了コード 2）。
+- 入力の誤りは `suji validate` と同じ形で全部出し、生成は最後まで行う。`--strict` を付けると、生成したうえで終了コード 1 にする。
+- オプションは個別のコマンドと同じ: `-l`・`--uc`・`--strict`・`--dry-run`・`--force [--yes]`・`--skip-existing`・`-c`。図の形式は設定（`gen.diagram.format`）で決める。
+- 最後に 1 行でまとめる（例: `図 2 / Scenes 型 2 / テスト雛形 0（skipped 2） / 入力の誤り 0 件`）。
+- `gen` のあとがサブコマンド（`code` / `test` / `docs`）でなければ、入力のパスかオプションとして読む。どちらでもない言葉（`gen cdoe` など）はコマンドの誤り。
 
 **出力するファイル**（出力先の中のフォルダ分けは、いまは固定。テンプレートで変えられるようにするのは M5）:
 

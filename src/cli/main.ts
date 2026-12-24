@@ -7,13 +7,16 @@ import type { Lang } from "../generators/code/context.js";
 import { InputError } from "../parser/index.js";
 import { PACKAGE_ROOT } from "../paths.js";
 import { parseArgs, type OptionSpec } from "./args.js";
-import { apply, notices, plan, runDiagram, runValidate, summary, type Io } from "./generate.js";
+import { apply, load, notices, plan, planDiagram, printDiagnostics, runDiagram, runValidate, summary, type Io, type Planned } from "./generate.js";
 import { runInit } from "./init.js";
 
 const HELP = `suji — ユースケースの筋書き（scenario.yaml）から図・Scenes 型・テスト雛形を作る
+ふだんは suji gen だけでよい。1 つだけ実行したいときは個別のコマンドを使う。
 
 使い方:
   suji init     [-l typescript|java]           scenarios/ の雛形・sujigaki.config.yaml・Schema の設定を作る
+  suji gen      [入力] [-l 言語] [--uc ID] [--strict] [--force [--yes]] [--dry-run]
+                                               まとめて: 入力チェック → 図 → Scenes 型 → テスト雛形
   suji validate [入力] [--strict]               入力チェック（--strict: 誤りがあれば終了コード 1）
   suji diagram  [入力] [--format mermaid|plantuml] [--uc ID]
                                                ロバストネス図（md）
@@ -46,6 +49,20 @@ function oneInput(positionals: string[], cmd: string): string | undefined {
   if (positionals.length > 1) throw new InputError(`入力は 1 つだけ（${positionals.join(" ")}）\n${usage(cmd)}`);
   return positionals[0];
 }
+
+/** --force: 手で書き足したテスト雛形が消えるので、対象を見せて確かめる（--yes で省略。§6.1）。やめたら false */
+async function confirmOverwrite(io: Io, planned: Planned[], { dryRun = false, yes = false }): Promise<boolean> {
+  const overwrite = planned.filter((p) => p.kind === "test" && p.action === "overwrite");
+  if (dryRun || !overwrite.length || yes) return true;
+  io.err(`次のテスト雛形を作り直す（手で書き足した内容は消える）:\n${overwrite.map((p) => `  ${io.rel(p.file)}`).join("\n")}`);
+  if (!process.stdin.isTTY) throw new InputError("確認できない環境なので止めた。作り直すなら --yes を付ける");
+  if (await confirm("作り直す？ [y/N]: ")) return true;
+  io.err("やめた（何も書いていない）");
+  return false;
+}
+
+/** gen test / gen のオプション */
+const genFlags = { force: ["--force"], skip: ["--skip-existing"], dryRun: ["--dry-run"], yes: ["--yes", "-y"] };
 
 async function confirm(question: string): Promise<boolean> {
   const rl = readline.createInterface({ input: process.stdin, output: process.stderr });
@@ -89,11 +106,13 @@ export async function main(argv: string[], io: Io): Promise<number> {
     case "gen": {
       const [sub, ...r] = rest;
       if (sub === "docs") throw new InputError("suji gen docs はまだない（M5 で対応）");
-      if (sub !== "code" && sub !== "test") throw new InputError(`suji gen code | gen test（${sub ?? "なし"}）\n${HELP}`);
+      // サブコマンドがなければ（オプションか、入力のパスが続くとき）まとめて実行する
+      if (sub === undefined || sub.startsWith("-") || fs.existsSync(sub)) return genAll(rest, io);
+      if (sub !== "code" && sub !== "test") throw new InputError(`suji gen | gen code | gen test（${sub}）\n${HELP}`);
       const kind = sub === "code" ? "scenes" : "test";
       const a = parseArgs(r, spec({
         values: { lang: ["--lang", "-l"], uc: ["--uc"] },
-        flags: sub === "test" ? { force: ["--force"], skip: ["--skip-existing"], dryRun: ["--dry-run"], yes: ["--yes", "-y"] } : { dryRun: ["--dry-run"] },
+        flags: sub === "test" ? genFlags : { dryRun: ["--dry-run"] },
       }), usage(`gen ${sub}`));
       if (a.flags.has("force") && a.flags.has("skip")) throw new InputError("--force と --skip-existing は一緒に使えない");
       const config: Config = loadConfig(a.values.config, { input: oneInput(a.positionals, `gen ${sub}`), lang: langOf(a.values.lang) });
@@ -101,13 +120,7 @@ export async function main(argv: string[], io: Io): Promise<number> {
       const dryRun = a.flags.has("dryRun");
       notices(config, io, kind);
       const { planned, loaded } = plan(config, io, kind, { ucId: a.values.uc, existing });
-      // --force: 手で書き足したテスト雛形が消えるので、対象を見せて確かめる（--yes で省略。§6.1）
-      const overwrite = planned.filter((p) => p.kind === "test" && p.action === "overwrite");
-      if (!dryRun && overwrite.length && !a.flags.has("yes")) {
-        io.err(`次のテスト雛形を作り直す（手で書き足した内容は消える）:\n${overwrite.map((p) => `  ${io.rel(p.file)}`).join("\n")}`);
-        if (!process.stdin.isTTY) throw new InputError("確認できない環境なので止めた。作り直すなら --yes を付ける");
-        if (!(await confirm("作り直す？ [y/N]: "))) { io.err("やめた（何も書いていない）"); return 0; }
-      }
+      if (!(await confirmOverwrite(io, planned, { dryRun, yes: a.flags.has("yes") }))) return 0;
       apply(io, planned, { dryRun });
       summary(io, loaded.diagnostics);
       return 0;
@@ -117,6 +130,45 @@ export async function main(argv: string[], io: Io): Promise<number> {
     default:
       throw new InputError(`知らないコマンド: ${cmd}\n\n${HELP}`);
   }
+}
+
+/**
+ * suji gen: 入力チェック → 図 → Scenes 型 → テスト雛形をまとめて。
+ * 入力と設定は 1 回だけ読み、書き出すファイルを全部決めてから書く（コマンドの誤りなら何も書かない）。
+ * 入力の誤りがあっても最後まで生成し、--strict なら終了コード 1。
+ */
+async function genAll(argv: string[], io: Io): Promise<number> {
+  const a = parseArgs(argv, spec({
+    values: { lang: ["--lang", "-l"], uc: ["--uc"] },
+    flags: { ...genFlags, strict: ["--strict"] },
+  }), usage("gen     "));
+  if (a.flags.has("force") && a.flags.has("skip")) throw new InputError("--force と --skip-existing は一緒に使えない");
+  const config = loadConfig(a.values.config, { input: oneInput(a.positionals, "gen     "), lang: langOf(a.values.lang) });
+  const existing = a.flags.has("force") ? "force" : a.flags.has("skip") ? "skip" : undefined;
+  const dryRun = a.flags.has("dryRun");
+  const opts = { ucId: a.values.uc, existing } as const;
+
+  const loaded = load(config, opts.ucId);
+  const diagrams = planDiagram(config, io, loaded);
+  const scenes = plan(config, io, "scenes", opts, loaded).planned;
+  const tests = plan(config, io, "test", { ...opts, quiet: true }, loaded).planned;
+  if (!(await confirmOverwrite(io, tests, { dryRun, yes: a.flags.has("yes") }))) return 0;
+
+  io.out("== 入力チェック");
+  const errors = printDiagnostics(io, loaded);
+  io.out("\n== 図");
+  apply(io, diagrams, { dryRun, note: false });
+  io.out("\n== Scenes 型");
+  notices(config, io, "scenes");
+  apply(io, scenes, { dryRun, note: false });
+  io.out("\n== テスト雛形");
+  notices(config, io, "test");
+  apply(io, tests, { dryRun, note: false });
+
+  const written = (ps: Planned[]) => ps.filter((p) => p.action !== "skip").length;
+  const skipped = tests.length - written(tests);
+  io.out(`\n${dryRun ? "（--dry-run。何も書いていない）" : ""}図 ${written(diagrams)} / Scenes 型 ${written(scenes)} / テスト雛形 ${written(tests)}${skipped ? `（skipped ${skipped}）` : ""} / 入力の誤り ${errors} 件`);
+  return a.flags.has("strict") && errors ? 1 : 0;
 }
 
 export function defaultIo(): Io {

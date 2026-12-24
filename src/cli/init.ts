@@ -97,9 +97,7 @@ export function runInit(root: string, lang: Lang, io: Io): number {
   io.out(`
 次にすること:
   1. scenarios/usecases/ の yaml を書く（*-template.yaml は書き方の例。消してよい）
-  2. suji validate     … 入力の誤りを見る
-  3. suji diagram      … ロバストネス図（build/sujigaki/diagrams/*.md）
-  4. suji gen code     … Scenes 型
-     suji gen test     … テスト雛形`);
+  2. suji gen          … 入力チェック → 図 → Scenes 型 → テスト雛形をまとめて作る
+                          （図は build/sujigaki/diagrams/*.md。1 つだけなら suji validate / diagram / gen code / gen test）`);
   return 0;
 }

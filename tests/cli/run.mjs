@@ -32,6 +32,7 @@ const code = (r, want) => expect(r.code === want, `終了コード ${r.code}（�
 const has = (r, text) => expect(r.all.includes(text), `出力に「${text}」がない\n${r.all}`);
 const same = (a, b) => expect(fs.readFileSync(a, "utf8") === fs.readFileSync(b, "utf8"), `${b} が ${a} と違う`);
 const copy = (from, to) => fs.cpSync(from, to, { recursive: true });
+const vr = (f) => path.join(repo, "tests/validator/cases", f);
 
 try {
   // ---- 例を suji で生成し直す ----
@@ -96,6 +97,45 @@ try {
     expect(fs.existsSync(path.join(j, "src/test/java/com/example/app/LaunchScenesTest.java")), "Java のテスト雛形がない");
   });
 
+  // ---- suji gen（まとめて）----
+  test("gen: 入力チェック → 図 → Scenes 型 → テスト雛形をまとめて作る", () => {
+    const g = path.join(tmp, "proj-gen");
+    fs.mkdirSync(g);
+    code(suji(g, "init", "-l", "typescript"), 0);
+    const r = suji(g, "gen");
+    code(r, 0);
+    for (const h of ["== 入力チェック", "== 図", "== Scenes 型", "== テスト雛形", "図 2 / Scenes 型 2 / テスト雛形 2 / 入力の誤り 0 件"]) has(r, h);
+    for (const f of ["build/sujigaki/diagrams/UC-001.md", "src/generated/scenes/LaunchScenes.ts", "tests/LaunchScenes.test.ts"])
+      expect(fs.existsSync(path.join(g, f)), `${f} がない`);
+    has(suji(g, "gen"), "テスト雛形 0（skipped 2）");
+  });
+  test("gen: 例から作ったものがコミット済みの生成物と同じ", () => {
+    const cwd = path.join(ex, "template");
+    code(suji(cwd, "gen", "--force", "--yes"), 0);
+    for (const f of [...exampleFiles("examples/template/src/generated"), ...exampleFiles("examples/template/tests")])
+      same(path.join(repo, f), path.join(tmp, f));
+  });
+  test("gen: 入力の誤りがあっても最後まで作る。--strict は 1", () => {
+    const r = suji(tmp, "gen", vr("VR02-references.yaml"), "--dry-run");
+    code(r, 0);
+    has(r, "== テスト雛形");
+    code(suji(tmp, "gen", vr("VR02-references.yaml"), "--dry-run", "--strict"), 1);
+  });
+  test("gen --dry-run: 何も書かない", () => {
+    const d = path.join(tmp, "proj-dry");
+    fs.mkdirSync(d);
+    code(suji(d, "init", "-l", "typescript"), 0);
+    const r = suji(d, "gen", "--dry-run");
+    code(r, 0);
+    has(r, "create tests/LaunchScenes.test.ts");
+    expect(!fs.existsSync(path.join(d, "build")) && !fs.existsSync(path.join(d, "tests")), "書いた");
+  });
+  test("gen: 知らないサブコマンドはコマンドの誤り（入力のパスとは区別する）", () => {
+    const r = suji(proj, "gen", "cdoe");
+    code(r, 2);
+    has(r, "gen | gen code | gen test");
+  });
+
   // ---- 既存のテスト雛形（§6.1）----
   const testFile = path.join(proj, "tests/LaunchScenes.test.ts");
   test("gen test: 既存のテスト雛形はスキップする（Scenes 型は上書き）", () => {
@@ -130,7 +170,6 @@ try {
   });
 
   // ---- 入力の誤り: 生成は止めない。--strict で 1 ----
-  const vr = (f) => path.join(repo, "tests/validator/cases", f);
   test("入力の誤り: validate は 0、--strict は 1", () => {
     code(suji(tmp, "validate", vr("VR02-references.yaml")), 0);
     code(suji(tmp, "validate", vr("VR02-references.yaml"), "--strict"), 1);

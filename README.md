@@ -67,21 +67,27 @@ npm link          # suji コマンドが使えるようになる（やめると�
 新しいプロジェクトのディレクトリで、次のように使います。
 
 ```sh
-suji init -l typescript   # scenarios/ の雛形・sujigaki.config.yaml・VS Code の Schema 設定・.gitignore を作る（-l java も可）
-suji validate             # 入力チェック（--strict を付けると、誤りがあれば終了コード 1）
-suji diagram              # ロバストネス図 → build/sujigaki/diagrams/UC-xxx.md
-suji gen code             # Scenes 型（毎回上書き。コミットしない）
-suji gen test             # テスト雛形（既にあるファイルはスキップ。コミットする）
+suji init -l typescript   # 最初に 1 回。scenarios/ の雛形・sujigaki.config.yaml・VS Code の Schema 設定・.gitignore を作る（-l java も可）
+suji gen                  # 入力チェック → 図 → Scenes 型 → テスト雛形をまとめて作る
 ```
 
-- 入力（既定は `scenarios/`）と出力先・言語は `sujigaki.config.yaml` に書きます（設計書 §6.2）。コマンドで入力を指定することもできます（`suji validate path/to/scenarios`）。入力は、ディレクトリ（中の `sujigaki.yaml` を読む）・ルートファイル・1 ファイルにまとめた yaml のどれでも構いません。
+`suji gen` がすることを 1 つずつ実行することもできます。
+
+| コマンド | すること |
+|---|---|
+| `suji validate` | 入力チェック（`--strict` を付けると、誤りがあれば終了コード 1） |
+| `suji diagram` | ロバストネス図 → `build/sujigaki/diagrams/UC-xxx.md` |
+| `suji gen code` | Scenes 型（毎回上書き。コミットしない） |
+| `suji gen test` | テスト雛形（既にあるファイルはスキップ。コミットする） |
+
+- 入力（既定は `scenarios/`）と出力先・言語は `sujigaki.config.yaml` に書きます（設計書 §6.2）。コマンドで入力を指定することもできます（`suji gen path/to/scenarios`）。入力は、ディレクトリ（中の `sujigaki.yaml` を読む）・ルートファイル・1 ファイルにまとめた yaml のどれでも構いません。
 - **入力に誤りがあっても生成は止まりません。** 誤りは図の md の「Validator の結果」にも出ます。
-- **ユースケースにフローを足したとき：** `suji gen test --dry-run` で、いまのテストと新しい雛形の差分を見て手で足します。`--force` を付けると雛形を作り直します（手で書いた内容は消えます）。
+- **ユースケースにフローを足したとき：** `suji gen --dry-run` で、いまのテストと新しい雛形の差分を見て手で足します。`--force` を付けると雛形を作り直します（手で書いた内容は消えます）。
 - `--uc UC-001` で 1 ユースケースだけにできます。出力先は `sujigaki.config.yaml` で決めます。全オプションは `suji --help` で見られます。
 
 図の md は、VS Code の拡張機能「Markdown Preview Mermaid Support」を入れると、プレビューで図として表示されます。
 
-生成した型とテストの使い方は [examples/template/](examples/template/)（TypeScript）と [examples/template-java/](examples/template-java/)（Java）を見てください。例は `suji gen code -c examples/template/sujigaki.config.yaml` で生成し直せます（`-c` で設定ファイルを指定すると、パスはその設定ファイルの場所から決まります）。`npm link` しない場合は、リポジトリのルートで `npm run suji -- <コマンド>` を使います。
+生成した型とテストの使い方は [examples/template/](examples/template/)（TypeScript）と [examples/template-java/](examples/template-java/)（Java）を見てください。例は `suji gen -c examples/template/sujigaki.config.yaml` で生成し直せます（`-c` で設定ファイルを指定すると、パスはその設定ファイルの場所から決まります）。`npm link` しない場合は、リポジトリのルートで `npm run suji -- <コマンド>` を使います。
 
 ## 開発
 

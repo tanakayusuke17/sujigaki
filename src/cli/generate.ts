@@ -1,4 +1,4 @@
-// validate / diagram / gen code / gen test の中身。CLI（main.ts）から呼ぶ。設計書 §4・§5・§6
+// validate / diagram / gen code / gen test / gen（まとめて）の中身。CLI（main.ts）から呼ぶ。設計書 §4・§5・§6
 import fs from "node:fs";
 import path from "node:path";
 import type { Config } from "../config.js";
@@ -45,23 +45,33 @@ function summary(io: Io, ds: Diagnostic[]): void {
 }
 
 // ---- suji validate ----
-export function runValidate(config: Config, io: Io, { strict = false } = {}): number {
-  const l = load(config);
+/** 入力の誤りを全部出し、error の件数を返す */
+export function printDiagnostics(io: Io, l: Loaded): number {
   for (const d of l.diagnostics) io.out(`${d.severity}: ${formatDiagnostic(d)}`);
   const errors = l.diagnostics.filter((d) => d.severity === "error").length;
   io.out(errors ? `error ${errors} 件` : "入力の誤りなし");
+  return errors;
+}
+
+export function runValidate(config: Config, io: Io, { strict = false } = {}): number {
+  const errors = printDiagnostics(io, load(config));
   return strict && errors ? 1 : 0;
 }
 
 // ---- suji diagram ----
+/** 図の md を計画する（毎回上書き） */
+export function planDiagram(config: Config, io: Io, l: Loaded): Planned[] {
+  return l.usecases.map((uc) => {
+    if (!uc.id) throw new InputError(`${io.rel(uc.file)}: id がないので図のファイル名を決められない（R13）`);
+    const content = renderDiagramMarkdown(l.project, uc, { format: config.diagramFormat, source: sourceOf(config.input, uc.file), diagnostics: diagOf(l, uc) });
+    const file = path.join(config.out.diagram, `${uc.id}.md`);
+    return { kind: "diagram" as const, file, content, action: fs.existsSync(file) ? "overwrite" as const : "create" as const };
+  });
+}
+
 export function runDiagram(config: Config, io: Io, { ucId }: { ucId?: string } = {}): number {
   const l = load(config, ucId);
-  const files = l.usecases.map((uc) => {
-    if (!uc.id) throw new InputError(`${io.rel(uc.file)}: id がないので図のファイル名を決められない（R13）`);
-    const md = renderDiagramMarkdown(l.project, uc, { format: config.diagramFormat, source: sourceOf(config.input, uc.file), diagnostics: diagOf(l, uc) });
-    return [path.join(config.out.diagram, `${uc.id}.md`), md] as const;
-  });
-  for (const [f, md] of files) { write(f, md); io.out(`wrote ${io.rel(f)}`); }
+  apply(io, planDiagram(config, io, l));
   summary(io, l.diagnostics);
   return 0;
 }
@@ -72,9 +82,11 @@ export interface GenOptions {
   /** 雛形層の既存ファイル: skip（既定）| force（§6.1） */
   existing?: "skip" | "force";
   dryRun?: boolean;
+  /** controller のない UC をスキップしたことを知らせない（suji gen で 2 回目の計画のとき） */
+  quiet?: boolean;
 }
 
-export interface Planned { kind: "scenes" | "test"; file: string; content: string; action: "create" | "overwrite" | "skip" }
+export interface Planned { kind: "diagram" | "scenes" | "test"; file: string; content: string; action: "create" | "overwrite" | "skip" }
 
 /** 出力するファイルを決める（出力先の中のフォルダ分け: TS は scenes/、Java はパッケージのディレクトリ） */
 export function outputFiles(config: Config, name: string): { scenes: string; test: string } {
@@ -86,14 +98,14 @@ export function outputFiles(config: Config, name: string): { scenes: string; tes
 }
 
 /** kind のファイルを計画する。Scenes 型（毎回上書き層）は常に上書き、テスト雛形（雛形層）は既存ならスキップか作り直し */
-export function plan(config: Config, io: Io, kind: "scenes" | "test", opts: GenOptions): { planned: Planned[]; loaded: Loaded } {
+export function plan(config: Config, io: Io, kind: "scenes" | "test", opts: GenOptions, loaded?: Loaded): { planned: Planned[]; loaded: Loaded } {
   if (config.templatesExtends) throw new InputError(`${io.rel(config.file!)}: templates.extends はまだ使えない（M5 で対応。いまは .sujigaki/templates/ に置く）`);
-  const l = load(config, opts.ucId);
+  const l = loaded ?? load(config, opts.ucId);
   const existing = opts.existing ?? config.existing;
   const planned: Planned[] = [];
   for (const uc of l.usecases) {
     const name = scenesName(uc);
-    if (!name) { io.err(`skip ${uc.id ?? io.rel(uc.file)}: controller がないので Scenes 型を作れない（R7）`); continue; }
+    if (!name) { if (!opts.quiet) io.err(`skip ${uc.id ?? io.rel(uc.file)}: controller がないので Scenes 型を作れない（R7）`); continue; }
     const files = outputFiles(config, name);
     const ctx = buildContext(l.project, uc, {
       lang: config.lang, source: sourceOf(config.input, uc.file), entitiesFrom: config.entitiesFrom, projectRoot: config.root,
@@ -109,7 +121,7 @@ export function plan(config: Config, io: Io, kind: "scenes" | "test", opts: GenO
 }
 
 /** 計画どおりに書く（dry-run なら一覧だけ） */
-export function apply(io: Io, planned: Planned[], { dryRun = false } = {}): void {
+export function apply(io: Io, planned: Planned[], { dryRun = false, note = true } = {}): void {
   const label = { create: "create", overwrite: "overwrite", skip: "skipped (exists)" } as const;
   for (const p of planned) {
     if (dryRun) {
@@ -129,7 +141,7 @@ export function apply(io: Io, planned: Planned[], { dryRun = false } = {}): void
     io.out(`skipped (exists) ${skipped.length} 件: ${skipped.map((p) => io.rel(p.file)).join(", ")}`);
     io.out("  作り直すなら --force、増えたルートを確かめるなら --dry-run で差分を見る");
   }
-  if (dryRun) io.out("（--dry-run: 何も書いていない）");
+  if (dryRun && note) io.out("（--dry-run: 何も書いていない）");
 }
 
 /** gen の前に知らせること（差し替えたテンプレート・まだない機能） */

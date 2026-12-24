@@ -29,7 +29,7 @@
 - npm test — build ＋ 全テスト（図・コード生成・Validator のゴールデンテスト、CLI、Schema、例の tsc / vitest）。例の Scenes 型は test:examples が suji gen code で上書きしてから型チェックする
 - npm run test:diagram / test:codegen / test:validator / test:cli / test:schema / test:examples — 個別に（先に build）
 - node tests/{diagram,codegen,validator}/golden.mjs --update — 正解を作り直す（ルールを変えたときだけ）
-- CLI: `npm run suji -- <コマンド>`（`npm link` すれば `suji <コマンド>`）。例: `npm run suji -- diagram examples/template/scenarios` → build/sujigaki/diagrams/UC-xxx.md（VS Code で図を見るには拡張 bierner.markdown-mermaid）
+- CLI: `npm run suji -- <コマンド>`（`npm link` すれば `suji <コマンド>`）。ふだんは `suji gen`（validate → diagram → gen code → gen test）。例: `npm run suji -- diagram examples/template/scenarios` → build/sujigaki/diagrams/UC-xxx.md（VS Code で図を見るには拡張 bierner.markdown-mermaid）
 - 例を生成し直す: `npm run suji -- gen code -c examples/template/sujigaki.config.yaml`（Java は examples/template-java の設定。テスト雛形は既存ならスキップ、作り直すなら `gen test --force --yes`）
 ## 約束事
 - **ルールを変えたら docs/design.md も同じ変更で直す。** 設計書と実装を食い違わせない。
